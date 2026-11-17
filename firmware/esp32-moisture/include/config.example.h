@@ -14,7 +14,7 @@
 
 // Address of the Sensor service: the IP of the computer running "dotnet run" + port 5182.
 // Find the IP with "ipconfig" (Windows) -> IPv4 Address. The ESP32 and the computer must share the Wi-Fi.
-#define SERVER_URL     "http://192.168.1.10:5182"
+#define SERVER_URL     "http://172.20.10.5:5182"
 
 // Identity of this board. DEVICE_KEY is its password: at least 16 characters, keep it secret.
 // You type the same ID and key in the app (Settings -> IoT device -> Pair device).

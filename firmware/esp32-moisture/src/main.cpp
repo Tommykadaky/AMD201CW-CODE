@@ -17,6 +17,7 @@
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
 #include <ArduinoOTA.h>
+#include <Preferences.h>
 
 #if __has_include("config.h")
 #include "config.h"
@@ -24,7 +25,7 @@
 #error "Missing include/config.h - copy include/config.example.h to include/config.h and fill it in."
 #endif
 
-#define FIRMWARE_VERSION "1.2.1"
+#define FIRMWARE_VERSION "1.2.2"
 
 // OTA settings may be missing from an older config.h: fall back to safe defaults
 #ifndef OTA_HOSTNAME
@@ -62,7 +63,10 @@ const int           HARD_STOP_PERCENT = 85;      // never pump above this moistu
 // ----- Settings received from the server (defaults until the first reply) -----
 int  dryThreshold = 30;
 int  wetThreshold = 60;
-bool autoWatering = true;
+// Loaded from flash at boot (see setup): the board remembers the app's Auto-watering switch,
+// so after a restart or plugging in USB it does not pump until the user has turned auto on.
+bool autoWatering = false;
+Preferences prefs;                 // small key-value store in the ESP32's flash
 
 // ----- State -----
 float smoothedMoisture = -1;       // -1 = no reading yet
@@ -133,7 +137,8 @@ void checkPumpSafety(unsigned long now) {
 // The gap between the two values stops the pump from flicking on and off.
 void updateAutoWatering(unsigned long now) {
   if (pumpOn) {
-    if (!pumpManual && moisturePercent >= wetThreshold) stopPump("wet enough");
+    if (!pumpManual && !autoWatering) stopPump("auto-watering turned off");
+    else if (!pumpManual && moisturePercent >= wetThreshold) stopPump("wet enough");
     return;
   }
   bool rested = !everPumped || (now - pumpStoppedAt >= MIN_REST_MS);
@@ -197,7 +202,12 @@ void applyServerReply(const String& body) {
     dryThreshold = dry;
     wetThreshold = wet;
   }
-  autoWatering = doc["autoWatering"] | autoWatering;
+  bool newAuto = doc["autoWatering"] | autoWatering;
+  if (newAuto != autoWatering) {
+    autoWatering = newAuto;
+    prefs.putBool("auto", autoWatering);     // remember it for the next restart
+    Serial.printf("[Auto] Auto-watering %s (saved)\n", autoWatering ? "ON" : "OFF");
+  }
 
   // The server only sends a command when the pump is off and the soil is below the hard stop,
   // but the board checks again: its own reading is newer than the one the server saw.
@@ -245,6 +255,9 @@ void sendReport() {
 
 void setup() {
   Serial.begin(115200);
+
+  prefs.begin("treeo", false);
+  autoWatering = prefs.getBool("auto", false);   // never saved yet = off, until the app turns it on
   pinMode(RELAY_PIN, OUTPUT);
   digitalWrite(RELAY_PIN, RELAY_OFF);     // pump off at boot
   analogReadResolution(12);
