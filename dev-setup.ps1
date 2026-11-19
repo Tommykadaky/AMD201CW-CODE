@@ -82,7 +82,7 @@ $databases = [ordered]@{
 foreach ($project in $databases.Keys) {
     Set-Secret $project "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=$($databases[$project]);Username=$pgUser;Password=$pgPass"
 }
-foreach ($project in "garden/Garden.Api", "notification/Notification.Api", "sensor/Sensor.Api", "reminder/Reminder.Api") {
+foreach ($project in "garden/Garden.Api", "notification/Notification.Api", "sensor/Sensor.Api", "reminder/Reminder.Api", "forum/Forum.Api") {
     Set-Secret $project "RabbitMq:User" $mqUser
     Set-Secret $project "RabbitMq:Password" $mqPass
 }

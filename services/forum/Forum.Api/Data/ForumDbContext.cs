@@ -8,6 +8,8 @@ public class ForumDbContext(DbContextOptions<ForumDbContext> options) : DbContex
     public DbSet<Post> Posts => Set<Post>();
     public DbSet<PostLike> PostLikes => Set<PostLike>();
     public DbSet<Follow> Follows => Set<Follow>();
+    public DbSet<ForumUser> ForumUsers => Set<ForumUser>();
+    public DbSet<DirectMessage> DirectMessages => Set<DirectMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -33,6 +35,20 @@ public class ForumDbContext(DbContextOptions<ForumDbContext> options) : DbContex
         {
             e.HasKey(f => new { f.FollowerId, f.FolloweeId });
             e.HasIndex(f => f.FolloweeId);
+        });
+
+        modelBuilder.Entity<ForumUser>(e =>
+        {
+            e.Property(u => u.Id).ValueGeneratedNever();   // the id comes from Identity, not from this database
+            e.Property(u => u.DisplayName).HasMaxLength(50);
+            e.Property(u => u.Role).HasMaxLength(20);
+        });
+
+        modelBuilder.Entity<DirectMessage>(e =>
+        {
+            e.Property(m => m.Content).HasMaxLength(1000);
+            e.HasIndex(m => new { m.SenderId, m.RecipientId, m.CreatedAt });   // load one conversation fast
+            e.HasIndex(m => new { m.RecipientId, m.ReadAt });                  // count unread messages fast
         });
     }
 }

@@ -32,6 +32,7 @@ public static class NotificationTypes
     public const string Pump = "pump";           // may bom (danh cho Nguyen Le)
     public const string SoilDry = "soil_dry";      // soil below the dry threshold and auto-watering is off (Sensor)
     public const string WaterTank = "water_tank";  // pump ran but moisture did not rise: tank empty? (Sensor)
+    public const string Message = "message";       // someone sent you a private message in Community (Forum)
 }
 
 // Mot yeu cau gui thong bao cho 1 nguoi dung.

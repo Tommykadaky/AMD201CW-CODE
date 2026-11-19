@@ -41,6 +41,9 @@ function RootStack() {
         <Stack.Screen name="notifications" />
         <Stack.Screen name="pair-device" />
         <Stack.Screen name="new-post" options={{ presentation: "modal" }} />
+        <Stack.Screen name="user/[id]" />
+        <Stack.Screen name="messages/index" />
+        <Stack.Screen name="messages/[id]" />
       </Stack.Protected>
     </Stack>
   );

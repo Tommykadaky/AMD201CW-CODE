@@ -1,7 +1,7 @@
 // Man Thong bao (bam chuong o man Garden). Du lieu that tu Notification service (services/notification).
 import { useCallback, useState } from "react";
 import { ActivityIndicator, Pressable, View } from "react-native";
-import { useFocusEffect } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { SubScreen } from "../components/SubScreen";
 import { Card } from "../components/Card";
 import { Icon, type IconName } from "../components/Icon";
@@ -18,6 +18,7 @@ const ICONS: Record<string, { icon: IconName; color: string; bg: string }> = {
   pump: { icon: "drop", color: colors.water, bg: colors.waterSoft },
   soil_dry: { icon: "drop", color: colors.warnIcon, bg: colors.sunSoft },
   water_tank: { icon: "alert", color: colors.danger, bg: colors.warnBg },
+  message: { icon: "comment", color: colors.primary, bg: colors.primarySoft },
 };
 const FALLBACK = { icon: "bell" as IconName, color: colors.primary, bg: colors.primarySoft };
 
@@ -50,6 +51,10 @@ export default function NotificationsScreen() {
 
   // Cap nhat giao dien ngay, loi thi tai lai de lay trang thai that tu server
   async function open(n: AppNotification) {
+    // A private message notification opens that chat
+    if (n.type === "message" && n.data?.senderId) {
+      router.push({ pathname: "/messages/[id]", params: { id: n.data.senderId, name: n.data.sender ?? "" } });
+    }
     if (n.isRead) return;
     setItems((l) => l.map((x) => (x.id === n.id ? { ...x, isRead: true } : x)));
     setUnread((u) => Math.max(0, u - 1));

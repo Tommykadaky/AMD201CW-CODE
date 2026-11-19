@@ -62,3 +62,57 @@ Authorization: Bearer {{login.response.body.accessToken}}
 
 ### 12. Khong gui token -> 401
 GET {{forum}}/api/forum/posts
+
+### ===== PROFILES AND PRIVATE MESSAGES =====
+### Sample expert "Linh Tran" has id 11111111-1111-1111-1111-111111111111
+
+### 13. Linh Tran's profile -> followers, following, posts, likes received
+GET {{forum}}/api/forum/users/11111111-1111-1111-1111-111111111111
+Authorization: Bearer {{login.response.body.accessToken}}
+
+### 14. Only Linh Tran's posts (shown on her profile)
+GET {{forum}}/api/forum/posts?authorId=11111111-1111-1111-1111-111111111111
+Authorization: Bearer {{login.response.body.accessToken}}
+
+### 15. My own profile -> isMe = true
+GET {{forum}}/api/forum/users/{{login.response.body.user.id}}
+Authorization: Bearer {{login.response.body.accessToken}}
+
+### 16. Send Linh Tran a message -> 200
+POST {{forum}}/api/forum/messages/11111111-1111-1111-1111-111111111111
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "content": "Hi! How often should I water a snake plant on a sunny balcony?"
+}
+
+### 17. Inbox -> one conversation with Linh Tran
+GET {{forum}}/api/forum/messages
+Authorization: Bearer {{login.response.body.accessToken}}
+
+### 18. The conversation with Linh Tran (oldest first)
+GET {{forum}}/api/forum/messages/11111111-1111-1111-1111-111111111111
+Authorization: Bearer {{login.response.body.accessToken}}
+
+### 19. Unread messages for me -> { "count": 0 }
+GET {{forum}}/api/forum/messages/unread-count
+Authorization: Bearer {{login.response.body.accessToken}}
+
+### 20. Message yourself -> 400
+POST {{forum}}/api/forum/messages/{{login.response.body.user.id}}
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "content": "hello me"
+}
+
+### 21. Message someone Forum has never seen -> 404
+POST {{forum}}/api/forum/messages/99999999-9999-9999-9999-999999999999
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "content": "hello?"
+}

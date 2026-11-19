@@ -1,4 +1,4 @@
-// Goi cac API cua Forum service (services/forum)
+// Calls to the Forum service (services/forum): posts, likes, follows, profiles and private messages
 import { FORUM_URL } from "./config";
 import type { AuthFetch } from "./http";
 
@@ -22,21 +22,64 @@ export interface LikeResult {
   likedByMe: boolean;
 }
 
+export interface Profile {
+  userId: string;
+  displayName: string;
+  isExpert: boolean;
+  isMe: boolean;
+  followedByMe: boolean;
+  followerCount: number;
+  followingCount: number;
+  postCount: number;
+  likesReceived: number;
+}
+
+export interface Message {
+  id: string;
+  fromMe: boolean;
+  content: string;
+  createdAt: string;
+}
+
+export interface Conversation {
+  otherUserId: string;
+  otherName: string;
+  otherIsExpert: boolean;
+  lastMessage: string;
+  lastAt: string;
+  lastFromMe: boolean;
+  unreadCount: number;
+}
+
+const base = `${FORUM_URL}/api/forum`;
+
 export const forumApi = (authFetch: AuthFetch) => ({
-  list: (filter: PostFilter) => authFetch<Post[]>(`${FORUM_URL}/api/forum/posts?filter=${filter}`),
+  // Feed. Pass authorId to get only one user's posts (used on their profile).
+  list: (filter: PostFilter, authorId?: string) =>
+    authFetch<Post[]>(`${base}/posts?filter=${filter}${authorId ? `&authorId=${authorId}` : ""}`),
 
-  create: (content: string) =>
-    authFetch<Post>(`${FORUM_URL}/api/forum/posts`, { method: "POST", body: JSON.stringify({ content }) }),
+  create: (content: string) => authFetch<Post>(`${base}/posts`, { method: "POST", body: JSON.stringify({ content }) }),
 
-  remove: (postId: string) => authFetch<void>(`${FORUM_URL}/api/forum/posts/${postId}`, { method: "DELETE" }),
+  remove: (postId: string) => authFetch<void>(`${base}/posts/${postId}`, { method: "DELETE" }),
 
-  like: (postId: string) => authFetch<LikeResult>(`${FORUM_URL}/api/forum/posts/${postId}/like`, { method: "POST" }),
+  like: (postId: string) => authFetch<LikeResult>(`${base}/posts/${postId}/like`, { method: "POST" }),
 
-  unlike: (postId: string) =>
-    authFetch<LikeResult>(`${FORUM_URL}/api/forum/posts/${postId}/like`, { method: "DELETE" }),
+  unlike: (postId: string) => authFetch<LikeResult>(`${base}/posts/${postId}/like`, { method: "DELETE" }),
 
-  follow: (authorId: string) => authFetch<void>(`${FORUM_URL}/api/forum/follows/${authorId}`, { method: "POST" }),
+  follow: (userId: string) => authFetch<void>(`${base}/follows/${userId}`, { method: "POST" }),
 
-  unfollow: (authorId: string) =>
-    authFetch<void>(`${FORUM_URL}/api/forum/follows/${authorId}`, { method: "DELETE" }),
+  unfollow: (userId: string) => authFetch<void>(`${base}/follows/${userId}`, { method: "DELETE" }),
+
+  // Profiles
+  profile: (userId: string) => authFetch<Profile>(`${base}/users/${userId}`),
+
+  // Private messages
+  conversations: () => authFetch<Conversation[]>(`${base}/messages`),
+
+  unreadCount: () => authFetch<{ count: number }>(`${base}/messages/unread-count`),
+
+  thread: (userId: string) => authFetch<Message[]>(`${base}/messages/${userId}`),
+
+  send: (userId: string, content: string) =>
+    authFetch<Message>(`${base}/messages/${userId}`, { method: "POST", body: JSON.stringify({ content }) }),
 });

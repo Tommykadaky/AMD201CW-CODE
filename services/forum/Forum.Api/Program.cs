@@ -1,5 +1,7 @@
 using System.Text;
 using Forum.Api.Data;
+using Forum.Api.Messaging;
+using Forum.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -42,6 +44,14 @@ builder.Services.AddCors(options =>
         .WithOrigins(corsOrigins)
         .AllowAnyHeader()
         .AllowAnyMethod()));
+
+// ===== Profiles and private messages =====
+builder.Services.AddScoped<UserDirectory>();
+
+// ===== RabbitMQ: tell the Notification service when someone gets a private message =====
+var rabbit = builder.Configuration.GetSection("RabbitMq").Get<RabbitMqSettings>() ?? new RabbitMqSettings();
+builder.Services.AddSingleton(rabbit);
+builder.Services.AddSingleton<INotificationPublisher, RabbitMqNotificationPublisher>();
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();

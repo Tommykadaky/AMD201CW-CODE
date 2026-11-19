@@ -12,17 +12,22 @@ namespace Forum.Api.Controllers;
 [ApiController]
 [Route("api/forum")]
 [Authorize]
-public class ForumController(ForumDbContext db) : ControllerBase
+public class ForumController(ForumDbContext db, UserDirectory users) : ControllerBase
 {
     // GET /api/forum/posts?filter=all|experts|following
+    // GET /api/forum/posts?authorId={id}   -> only one user's posts (their profile page)
     [HttpGet("posts")]
-    public async Task<ActionResult<List<PostDto>>> GetPosts([FromQuery] string filter = "all")
+    public async Task<ActionResult<List<PostDto>>> GetPosts([FromQuery] string filter = "all", [FromQuery] Guid? authorId = null)
     {
         if (CurrentUser.Id(User) is not Guid me) return Unauthorized();
 
         var query = db.Posts.AsQueryable();
 
-        if (filter == "experts")
+        if (authorId is Guid author)
+        {
+            query = query.Where(p => p.AuthorId == author);
+        }
+        else if (filter == "experts")
         {
             query = query.Where(p => p.AuthorRole == "Expert");
         }
@@ -68,6 +73,7 @@ public class ForumController(ForumDbContext db) : ControllerBase
             Content = content,
         };
         db.Posts.Add(post);
+        await users.TouchAsync(User);   // keep the author's profile name up to date
         await db.SaveChangesAsync();
 
         var dto = new PostDto(post.Id, me, post.AuthorName, post.AuthorRole == "Expert", true, false,
@@ -134,6 +140,7 @@ public class ForumController(ForumDbContext db) : ControllerBase
         if (!await db.Follows.AnyAsync(f => f.FollowerId == me && f.FolloweeId == authorId))
         {
             db.Follows.Add(new Follow { FollowerId = me, FolloweeId = authorId });
+            await users.TouchAsync(User);   // followers get a profile too, so their name shows in the follower count
             await db.SaveChangesAsync();
         }
         return NoContent();

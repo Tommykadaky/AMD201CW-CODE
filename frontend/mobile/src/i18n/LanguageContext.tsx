@@ -221,6 +221,24 @@ const en = {
   notifDryBody: "Soil moisture on {device} is {moisture}%. Water it soon or turn on auto-watering.",
   notifTankTitle: "Check the water tank",
   notifTankBody: "The pump on {device} ran for {seconds}s but the soil is still {moisture}%. The tank may be empty.",
+  // Profiles and private messages
+  viewProfile: "View profile",
+  profile: "Profile",
+  followers: "Followers",
+  followingCount: "Following",
+  posts: "Posts",
+  likesReceived: "Likes",
+  thisIsYou: "This is your profile. Others see these numbers when they tap your name.",
+  postsBy: "Posts by {name}",
+  noPostsYet: "No posts yet.",
+  message: "Message",
+  messages: "Messages",
+  unread: "unread",
+  noMessages: "No messages yet. Open someone's profile from a post and tap Message to ask them for a tip.",
+  chatEmpty: "Say hi to {name}. You can ask how they care for their plants.",
+  messagePlaceholder: "Write a message…",
+  send: "Send",
+  notifMessageTitle: "New message from {sender}",
 };
 
 const vi: typeof en = {
@@ -435,6 +453,23 @@ const vi: typeof en = {
   notifDryBody: "Độ ẩm đất của {device} còn {moisture}%. Hãy tưới sớm hoặc bật tự động tưới.",
   notifTankTitle: "Kiểm tra bình nước",
   notifTankBody: "Bơm của {device} đã chạy {seconds} giây nhưng đất vẫn chỉ {moisture}%. Có thể bình đã hết nước.",
+  viewProfile: "Xem trang cá nhân",
+  profile: "Trang cá nhân",
+  followers: "Người theo dõi",
+  followingCount: "Đang theo dõi",
+  posts: "Bài viết",
+  likesReceived: "Lượt thích",
+  thisIsYou: "Đây là trang của bạn. Người khác thấy các con số này khi bấm vào tên bạn.",
+  postsBy: "Bài viết của {name}",
+  noPostsYet: "Chưa có bài viết nào.",
+  message: "Nhắn tin",
+  messages: "Tin nhắn",
+  unread: "chưa đọc",
+  noMessages: "Chưa có tin nhắn. Mở trang cá nhân của ai đó từ một bài viết rồi bấm Nhắn tin để hỏi mẹo.",
+  chatEmpty: "Gửi lời chào tới {name}. Bạn có thể hỏi họ cách chăm cây.",
+  messagePlaceholder: "Nhập tin nhắn…",
+  send: "Gửi",
+  notifMessageTitle: "Tin nhắn mới từ {sender}",
 };
 
 const strings = { en, vi };

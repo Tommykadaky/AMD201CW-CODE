@@ -228,3 +228,36 @@ Admin đổi role người dùng thành Expert (`PUT /api/admin/users/{id}/role`
 
 **Chặn người khác xóa bài của mình thế nào?**
 Server kiểm tra `post.AuthorId == id trong token` hoặc role Admin. App có ẩn nút xóa, nhưng kể cả ai gọi API trực tiếp vẫn bị `403`. Không bao giờ chỉ dựa vào việc ẩn nút trên giao diện.
+
+## 6. Cập nhật: Trang cá nhân + Nhắn tin riêng (Community)
+
+Ý tưởng của Nguyên Lê: bấm vào người đăng bài để xem uy tín (số follower, số bài, lượt thích) và nhắn tin hỏi mẹo chăm cây.
+
+### Người dùng thấy gì
+- Bấm avatar/tên tác giả trên bài viết → **trang cá nhân**: Người theo dõi, Đang theo dõi, Bài viết, Lượt thích + nút **Theo dõi** và **Nhắn tin** + toàn bộ bài của người đó.
+- Mỗi bài có nút **Nhắn tin** cạnh nút tim.
+- Đầu màn Community có **icon tin nhắn** với chấm đỏ đếm tin chưa đọc → **hộp thư** → **khung chat**.
+- Có tin nhắn mới → chuông Thông báo hiện "Tin nhắn mới từ …", bấm vào mở thẳng khung chat.
+
+### Backend (services/forum)
+| API | Việc |
+|---|---|
+| `GET /api/forum/users/{id}` | Hồ sơ: tên, chuyên gia?, follower, following, số bài, tổng lượt thích |
+| `GET /api/forum/posts?authorId={id}` | Chỉ bài của một người |
+| `GET /api/forum/messages` | Hộp thư (mỗi người một dòng, mới nhất trước) |
+| `GET /api/forum/messages/unread-count` | Số cho chấm đỏ |
+| `GET /api/forum/messages/{id}` | Đoạn chat, mở ra là đánh dấu đã đọc |
+| `POST /api/forum/messages/{id}` | Gửi tin (không tự nhắn mình: 400, người lạ: 404) |
+
+- Bảng mới: `ForumUsers` (bản sao tên/role lấy từ token — **database-per-service**, Forum không đọc DB của Identity) và `DirectMessages`.
+- Gửi tin → Forum **publish sự kiện `NotificationRequested` (type `message`) lên RabbitMQ** → Notification service lưu thông báo. Chỉ báo cho tin chưa đọc đầu tiên để không spam chuông. RabbitMQ chết thì chat vẫn chạy (chỉ ghi warning).
+- App cập nhật chat bằng **polling 4 giây** (đơn giản, không cần WebSocket). Nếu giảng viên hỏi: có thể nâng cấp lên SignalR sau.
+
+### Chạy lần đầu sau khi cập nhật
+```powershell
+cd "services/forum/Forum.Api"
+dotnet ef migrations add AddProfilesAndMessages -o Data/Migrations
+cd ../../..
+./dev-setup.ps1        # đặt thêm mật khẩu RabbitMQ cho Forum
+```
+Rồi chạy lại backend như bình thường. Test nhanh bằng request 13–21 trong `Forum.Api.http`.
