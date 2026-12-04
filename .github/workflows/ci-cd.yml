@@ -71,6 +71,9 @@ jobs:
           dotnet-version: ${{ env.DOTNET_VERSION }}
       - name: Install dotnet-ef
         run: dotnet tool install --global dotnet-ef --version "10.*"
+      - name: Restore packages
+        # dotnet ef builds the project but does not download its NuGet packages itself
+        run: dotnet restore ${{ matrix.project }}
       - name: Check for model changes without a migration
         # Fails when someone changed a Model but forgot: dotnet ef migrations add <Name> -o Data/Migrations
         run: dotnet ef migrations has-pending-model-changes --project ${{ matrix.project }}
