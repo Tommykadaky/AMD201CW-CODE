@@ -100,7 +100,7 @@ public class ChatRulesTests
         Assert.Contains("Care Plan", care);
         Assert.Contains("Feng Shui", fs);
         Assert.Contains("Than", care);
-        Assert.Contains("do NOT diagnose", care);
+        Assert.Contains("likely causes", care);
         Assert.NotEqual(care, fs);
     }
 

@@ -2,16 +2,16 @@ using AiAssistant.Api.DTOs;
 
 namespace AiAssistant.Api.Services;
 
-// Quy tac kiem tra yeu cau chat va cach dat "vai tro" cho AI.
-// Ham thuan (khong goi mang) nen viet unit test duoc.
+// Rules for checking a chat request and for setting the AI's role (system prompt).
+// Pure functions (no network calls), so they are easy to unit test.
 public static class ChatRules
 {
-    public const int MaxMessages = 20;          // chi lay 20 tin gan nhat de tiet kiem token
-    public const int MaxMessageLength = 1000;   // moi tin toi da 1000 ky tu
+    public const int MaxMessages = 20;          // keep only the last 20 messages to save tokens
+    public const int MaxMessageLength = 1000;   // each message is at most 1000 characters
 
     public static readonly string[] Modes = ["care", "fengshui"];
 
-    // Tra ve loi (tieng Anh cho app hien) hoac null neu hop le
+    // Returns an error message for the app to show, or null if the request is valid
     public static string? Validate(ChatRequest? req)
     {
         if (req is null) return "Request is empty.";
@@ -29,7 +29,7 @@ public static class ChatRules
         return null;
     }
 
-    // Giu toi da MaxMessages tin gan nhat, va dam bao tin dau tien la cua "user" (API cua AI yeu cau)
+    // Keep at most MaxMessages recent messages and make sure the first one is from "user" (the AI API requires it)
     public static List<ChatMessageDto> Trim(IReadOnlyList<ChatMessageDto> messages)
     {
         var tail = messages.Count > MaxMessages ? messages.Skip(messages.Count - MaxMessages).ToList() : messages.ToList();
@@ -37,7 +37,7 @@ public static class ChatRules
         return tail;
     }
 
-    // Noi cac tin cung vai tro lien tiep thanh 1 (API cua AI yeu cau vai tro phai xen ke user/assistant)
+    // Merge consecutive messages with the same role (the AI API requires user/assistant to alternate)
     public static List<ChatMessageDto> MergeSameRole(IEnumerable<ChatMessageDto> messages)
     {
         var result = new List<ChatMessageDto>();
@@ -58,8 +58,12 @@ public static class ChatRules
             "You are TreeO AI, the assistant inside the TreeO smart plant care app (a small desk garden with a soil " +
             "moisture sensor and an automatic water pump). Keep answers short and practical, in plain text without " +
             "markdown headings. Answer in the same language the user writes in (English or Vietnamese). " +
-            "You do NOT diagnose plant diseases or pests; if asked, say you can't diagnose and suggest a local " +
-            "nursery or an expert. Stay on the topic of plants and plant care. " +
+            "When the user describes a problem (yellow or brown leaves, drooping, spots, pests), list the 2-3 most " +
+            "likely causes, starting with the common ones (over- or under-watering, light, drainage, root rot), and " +
+            "give simple steps to check and fix each one, using the soil moisture reading when it helps. " +
+            "Say these are likely causes, not a certain diagnosis. Only if the signs sound serious or spreading " +
+            "(mould, rotting stems, many pests) suggest also showing the plant to a local nursery or an expert. " +
+            "Stay on the topic of plants and plant care. " +
             $"The user's name is {who}.";
 
         return mode == "fengshui"
