@@ -7,7 +7,8 @@ namespace AiAssistant.Api.Services;
 public static class ChatRules
 {
     public const int MaxMessages = 20;          // keep only the last 20 messages to save tokens
-    public const int MaxMessageLength = 1000;   // each message is at most 1000 characters
+    public const int MaxMessageLength = 1000;   // each user message is at most 1000 characters
+    public const int MaxReplyLength = 8000;     // earlier AI replies sent back as history can be longer
 
     public static readonly string[] Modes = ["care", "fengshui"];
 
@@ -22,7 +23,8 @@ public static class ChatRules
         {
             if (m.Role is not ("user" or "assistant")) return "Message role must be 'user' or 'assistant'.";
             if (string.IsNullOrWhiteSpace(m.Content)) return "Messages can't be empty.";
-            if (m.Content.Length > MaxMessageLength) return $"Each message can be at most {MaxMessageLength} characters.";
+            if (m.Role == "user" && m.Content.Length > MaxMessageLength) return $"Each message can be at most {MaxMessageLength} characters.";
+            if (m.Role == "assistant" && m.Content.Length > MaxReplyLength) return $"An earlier reply is longer than {MaxReplyLength} characters.";
         }
 
         if (req.Messages[^1].Role != "user") return "The last message must come from the user.";

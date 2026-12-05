@@ -52,6 +52,15 @@ public class ChatRulesTests
     }
 
     [Fact]
+    public void Validate_AcceptsLongEarlierReplyInHistory()
+    {
+        // A detailed AI answer (over 1000 characters) is sent back as history with the next question
+        var longReply = new string('a', ChatRules.MaxMessageLength + 500);
+        Assert.Null(ChatRules.Validate(new ChatRequest("care", [U("hi"), A(longReply), U("next question")])));
+        Assert.NotNull(ChatRules.Validate(new ChatRequest("care", [U("hi"), A(new string('a', ChatRules.MaxReplyLength + 1)), U("next")])));
+    }
+
+    [Fact]
     public void Validate_RequiresLastMessageFromUser()
     {
         Assert.NotNull(ChatRules.Validate(new ChatRequest("care", [U("hi"), A("hello")])));
