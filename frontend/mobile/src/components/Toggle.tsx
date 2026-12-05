@@ -1,6 +1,6 @@
-// Cong tac bat/tat (Auto-watering)
+// On/off switch (Auto-watering)
 import { useEffect, useRef } from "react";
-import { Animated, Platform, Pressable } from "react-native";
+import { Animated, Pressable } from "react-native";
 import { colors } from "../theme";
 
 interface Props {
@@ -16,7 +16,7 @@ export function Toggle({ value, onChange, label }: Props) {
     Animated.timing(x, {
       toValue: value ? 22 : 0,
       duration: 200,
-      useNativeDriver: Platform.OS !== "web",
+      useNativeDriver: false, // the web has no native animation driver
     }).start();
   }, [value, x]);
 

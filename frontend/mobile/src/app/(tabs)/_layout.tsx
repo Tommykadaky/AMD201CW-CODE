@@ -1,9 +1,8 @@
-// Thanh dieu huong:
-// - Dien thoai: 4 tab duoi day (giong mockup Mobile)
-// - Man hinh rong: thanh doc ben trai (giong mockup Web Dashboard)
+// Navigation bar:
+// - Narrow browser window: 4 tabs at the bottom
+// - Wide screen: vertical bar on the left (like the Web Dashboard mockup)
 import { Tabs } from "expo-router/js-tabs";
 import { Pressable, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon, type IconName } from "../../components/Icon";
 import { Txt } from "../../components/Txt";
 import { useIsWide } from "../../hooks/useIsWide";
@@ -19,7 +18,6 @@ const ICONS: Record<string, IconName> = {
 
 export default function TabsLayout() {
   const { t } = useLang();
-  const insets = useSafeAreaInsets();
   const wide = useIsWide();
   const labels: Record<string, string> = {
     index: t.navGarden,
@@ -122,8 +120,7 @@ export default function TabsLayout() {
               flexDirection: "row",
               justifyContent: "space-around",
               alignItems: "center",
-              height: 76 + insets.bottom,
-              paddingBottom: insets.bottom,
+              height: 76,
               paddingHorizontal: 8,
               backgroundColor: "#FFFFFF",
               borderTopWidth: 1,

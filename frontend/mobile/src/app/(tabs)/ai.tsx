@@ -1,14 +1,13 @@
 // Man TreeO AI: 2 che do Care Plan / Feng Shui, chat
 // Cau tra loi that tu AI Assistant service (services/ai-assistant); service goi mo hinh AI bang API key dat o phia server
 import { useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View, type ScrollViewInstance } from "react-native";
+import { Pressable, ScrollView, TextInput, View, type ScrollViewInstance } from "react-native";
 import { Screen } from "../../components/Screen";
 import { Icon } from "../../components/Icon";
 import { Txt } from "../../components/Txt";
 import { useAuth } from "../../auth/AuthContext";
 import { aiApi, type AiMode, type ChatTurn } from "../../api/ai";
 import { useLang } from "../../i18n/LanguageContext";
-import { keyboardBehavior } from "../../hooks/useKeyboardVisible";
 import { cardShadow, colors, fonts, radius } from "../../theme";
 
 // kind "greeting": loi chao, hien theo ngon ngu dang chon (khong gui len AI)
@@ -65,8 +64,7 @@ export default function AiScreen() {
 
   return (
     <Screen>
-      {/* Ban phim mo -> day o nhap len tren ban phim */}
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={keyboardBehavior}>
+      <View style={{ flex: 1 }}>
       {/* Dau trang + chon che do */}
       <View style={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 12, gap: 14, backgroundColor: "#FFFFFF", borderBottomWidth: 1, borderBottomColor: colors.divider }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
@@ -148,7 +146,7 @@ export default function AiScreen() {
           returnKeyType="send"
           style={[
             { flex: 1, height: 46, borderRadius: 23, borderWidth: 1, borderColor: colors.border, backgroundColor: "#FFFFFF", paddingHorizontal: 16, fontFamily: fonts.regular, fontSize: 14, color: colors.text },
-            Platform.OS === "web" ? ({ outlineColor: colors.primary } as object) : null,
+            { outlineColor: colors.primary } as object,
           ]}
         />
         <Pressable
@@ -164,7 +162,7 @@ export default function AiScreen() {
       <Txt size={11} color={colors.muted} align="center" style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 12 }}>
         {t.aiDisclaimer}
       </Txt>
-      </KeyboardAvoidingView>
+      </View>
     </Screen>
   );
 }

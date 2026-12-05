@@ -5,7 +5,7 @@
 // Moisture, 24h chart, pump activity and "Water now" come from the Sensor service (Nguyen Le's part).
 // With no sensor paired, demo values and a simulated pump are shown so the screen can still be demoed.
 import { useEffect, useRef, useState } from "react";
-import { Animated, Easing, Platform, Pressable, ScrollView, View } from "react-native";
+import { Animated, Easing, Pressable, ScrollView, View } from "react-native";
 import { router } from "expo-router";
 import { Screen } from "../../components/Screen";
 import { Card } from "../../components/Card";
@@ -25,7 +25,7 @@ import type { Streak } from "../../api/garden";
 import type { WeatherReport } from "../../api/weather";
 import { colors, radius } from "../../theme";
 
-const native = Platform.OS !== "web";
+const native = false; // the web has no native animation driver
 
 // Demo values shown only while no sensor is paired
 const DEMO_MOISTURE = 42;

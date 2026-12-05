@@ -1,7 +1,6 @@
 // Chat with one person. New messages appear by checking the server every few seconds (polling).
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, TextInput, View, type ScrollViewInstance } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ActivityIndicator, Pressable, ScrollView, TextInput, View, type ScrollViewInstance } from "react-native";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { goBack } from "../../components/SubScreen";
 import { Avatar } from "../../components/Avatar";
@@ -11,7 +10,6 @@ import { Icon } from "../../components/Icon";
 import { Txt } from "../../components/Txt";
 import { useAuth } from "../../auth/AuthContext";
 import { forumApi, type Message } from "../../api/forum";
-import { keyboardBehavior } from "../../hooks/useKeyboardVisible";
 import { useLang } from "../../i18n/LanguageContext";
 import { colors, fonts } from "../../theme";
 
@@ -103,8 +101,8 @@ export default function ChatScreen() {
   const canSend = text.trim().length > 0 && !sending;
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={keyboardBehavior}>
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <View style={{ flex: 1 }}>
         {/* Header: back button, then the other person (tap to open their profile) */}
         <View style={{ height: 60, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 8, backgroundColor: "#FFFFFF", borderBottomWidth: 1, borderBottomColor: colors.divider }}>
           <Pressable
@@ -212,7 +210,7 @@ export default function ChatScreen() {
             <Icon name="send" size={19} color="#FFFFFF" />
           </Pressable>
         </View>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+      </View>
+    </View>
   );
 }

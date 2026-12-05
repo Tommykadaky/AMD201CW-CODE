@@ -1,8 +1,6 @@
-// Layout goc: nap font Inter, boc AuthProvider + LanguageProvider
+// Root layout: loads the Inter font, wraps AuthProvider + LanguageProvider
 import { Stack } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { ActivityIndicator, View } from "react-native";
-import { SafeAreaProvider } from "react-native-safe-area-context";
 import {
   useFonts,
   Inter_400Regular,
@@ -25,9 +23,9 @@ function RootStack() {
     );
   }
 
-  // Chua dang nhap -> chi vao duoc login/register; da dang nhap -> vao cac tab.
-  // redirectTo noi ro phai ve dau khi trang thai doi. Neu khong ghi, Expo Router ve man "anchor"
-  // (man Garden "/"), ma man do cung bi khoa khi da dang xuat -> tren dien thoai bi ket.
+  // Logged out -> only login/register; logged in -> the tabs.
+  // redirectTo says where to go when the state changes. Without it Expo Router goes to the "anchor"
+  // page (Garden "/"), which is also locked after logging out, so the user would get stuck.
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
       <Stack.Protected guard={!user} redirectTo="/">
@@ -55,13 +53,10 @@ export default function RootLayout() {
   if (!fontsLoaded) return null;
 
   return (
-    <SafeAreaProvider>
-      <LanguageProvider>
-        <AuthProvider>
-          <StatusBar style="dark" />
-          <RootStack />
-        </AuthProvider>
-      </LanguageProvider>
-    </SafeAreaProvider>
+    <LanguageProvider>
+      <AuthProvider>
+        <RootStack />
+      </AuthProvider>
+    </LanguageProvider>
   );
 }

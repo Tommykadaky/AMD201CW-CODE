@@ -1,11 +1,9 @@
 # TreeO - open the app in the browser for a quick try.
 #
 # Double-click tools\start-app.cmd.
-#   1. points frontend/mobile/.env at this computer (localhost; -Phone uses the Wi-Fi IP)
+#   1. points frontend/mobile/.env at this computer (localhost)
 #   2. starts the services if they are not running (Docker, all services)
 #   3. (re)starts the Expo web app with a clean cache so it picks up the new .env
-
-param([switch]$Phone)
 
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
@@ -16,16 +14,8 @@ function Healthy($port) {
 
 # ----- 1. Point .env at this computer -----
 # The services only listen on localhost (only Sensor listens on the network for the ESP32),
-# so the web app on this computer must use localhost. Pass -Phone to use the Wi-Fi IP instead
-# (the services must then be started with --urls http://0.0.0.0:<port> to accept the phone).
+# so the web app on this computer must use localhost.
 $ip = "localhost"
-if ($Phone) {
-    foreach ($alias in "Wi-Fi", "Ethernet") {
-        $found = (Get-NetIPAddress -AddressFamily IPv4 -InterfaceAlias $alias -ErrorAction SilentlyContinue |
-            Where-Object { $_.IPAddress -notlike "169.254.*" } | Select-Object -First 1).IPAddress
-        if ($found) { $ip = $found; break }
-    }
-}
 $envFile = Join-Path $root "frontend\mobile\.env"
 if (Test-Path $envFile) {
     $lines = Get-Content $envFile | ForEach-Object {

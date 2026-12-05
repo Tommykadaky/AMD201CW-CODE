@@ -1,41 +1,32 @@
-// Khung chung + o nhap lieu cho man Dang nhap / Dang ky
+// Shared frame and input field for the login / register pages
 import { useState, type ReactNode } from "react";
 import {
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   TextInput,
   View,
   type TextInputProps,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { MoistureRing } from "./MoistureRing";
 import { Icon } from "./Icon";
 import { Txt } from "./Txt";
-import { keyboardBehavior, useKeyboardVisible } from "../hooks/useKeyboardVisible";
 import { cardShadow, colors, fonts, radius } from "../theme";
 
 export function AuthShell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
-  // Ban phim mo: an hinh chau cay, dua form len tren cho khoi bi che
-  const keyboard = useKeyboardVisible();
-
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={keyboardBehavior}>
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <View style={{ flex: 1 }}>
         <ScrollView
           contentContainerStyle={{
             flexGrow: 1,
             padding: 20,
-            gap: keyboard ? 14 : 20,
-            justifyContent: keyboard ? "flex-start" : "center",
+            gap: 20,
+            justifyContent: "center",
             maxWidth: 440,
             width: "100%",
             alignSelf: "center",
           }}
           keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-          automaticallyAdjustKeyboardInsets
         >
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
             <View
@@ -53,23 +44,21 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
             <Txt size={22} weight="bold">TreeO</Txt>
           </View>
 
-          {!keyboard && (
-            <View style={{ alignItems: "center" }}>
-              <MoistureRing moisture={58} size={168} />
-            </View>
-          )}
+          <View style={{ alignItems: "center" }}>
+            <MoistureRing moisture={58} size={168} />
+          </View>
 
           <View style={{ gap: 6 }}>
-            <Txt size={keyboard ? 22 : 26} weight="bold">{title}</Txt>
-            {!keyboard && <Txt size={15} color={colors.muted}>{subtitle}</Txt>}
+            <Txt size={26} weight="bold">{title}</Txt>
+            <Txt size={15} color={colors.muted}>{subtitle}</Txt>
           </View>
 
           <View style={[{ backgroundColor: colors.card, borderRadius: radius.hero, padding: 20, gap: 16 }, cardShadow]}>
             {children}
           </View>
         </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+      </View>
+    </View>
   );
 }
 
@@ -107,7 +96,7 @@ export function Field({ label, hint, secure, ...input }: FieldProps) {
           onBlur={() => setFocused(false)}
           style={[
             { flex: 1, height: "100%", fontFamily: fonts.regular, fontSize: 15, color: colors.text },
-            Platform.OS === "web" ? ({ outlineStyle: "none" } as object) : null,
+            { outlineStyle: "none" } as object,
           ]}
         />
         {secure && (

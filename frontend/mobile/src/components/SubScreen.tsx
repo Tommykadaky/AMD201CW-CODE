@@ -1,11 +1,9 @@
-// Khung cho man hinh phu (Doi mat khau, Dang bai): thanh tren co nut quay lai + tieu de
+// Frame for secondary pages (change password, new post...): top bar with a back button and a title
 import type { ReactNode } from "react";
-import { KeyboardAvoidingView, Pressable, ScrollView, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Pressable, ScrollView, View } from "react-native";
 import { router } from "expo-router";
 import { Icon } from "./Icon";
 import { Txt } from "./Txt";
-import { keyboardBehavior } from "../hooks/useKeyboardVisible";
 import { colors } from "../theme";
 
 interface Props {
@@ -22,8 +20,8 @@ export function goBack() {
 
 export function SubScreen({ title, backLabel, right, children }: Props) {
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={keyboardBehavior}>
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <View style={{ flex: 1 }}>
         <View
           style={{
             height: 56,
@@ -53,7 +51,7 @@ export function SubScreen({ title, backLabel, right, children }: Props) {
         >
           {children}
         </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+      </View>
+    </View>
   );
 }

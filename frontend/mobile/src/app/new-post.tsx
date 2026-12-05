@@ -1,6 +1,6 @@
 // Man Dang bai moi (Community -> Create post)
 import { useState } from "react";
-import { Platform, Pressable, TextInput, View } from "react-native";
+import { Pressable, TextInput, View } from "react-native";
 import { goBack, SubScreen } from "../components/SubScreen";
 import { FormError } from "../components/AuthForm";
 import { Txt } from "../components/Txt";
@@ -74,7 +74,7 @@ export default function NewPostScreen() {
               lineHeight: 23,
               color: colors.text,
             },
-            Platform.OS === "web" ? ({ outlineColor: colors.primary } as object) : null,
+            { outlineColor: colors.primary } as object,
           ]}
         />
         <Txt size={12} color={colors.muted} align="right">{content.length}/{MAX}</Txt>
