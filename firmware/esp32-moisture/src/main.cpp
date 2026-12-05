@@ -25,7 +25,7 @@
 #error "Missing include/config.h - copy include/config.example.h to include/config.h and fill it in."
 #endif
 
-#define FIRMWARE_VERSION "1.2.2"
+#define FIRMWARE_VERSION "1.2.3"
 
 // OTA settings may be missing from an older config.h: fall back to safe defaults
 #ifndef OTA_HOSTNAME
@@ -50,12 +50,13 @@ const int ADC_WET = 1500;          // sensor in a glass of water
 
 // ----- Timing -----
 const unsigned long SAMPLE_INTERVAL_MS = 1000;   // read the sensor
+const unsigned long PUMP_SETTLE_MS     = 3000;   // the running pump disturbs the sensor: ignore readings until this long after it stops
 const unsigned long REPORT_INTERVAL_MS = 5000;   // send to the server
 const unsigned long WIFI_RETRY_MS      = 10000;  // try to reconnect Wi-Fi
 const uint16_t      HTTP_TIMEOUT_MS    = 2000;   // never wait longer for the server
 
 // ----- Pump safety -----
-const unsigned long AUTO_RUN_MAX_MS   = 8000;    // one automatic run lasts at most 8 s
+const unsigned long AUTO_RUN_MAX_MS   = 2000;    // one automatic run lasts at most 2 s (the pump is strong)
 const unsigned long MANUAL_RUN_MAX_MS = 15000;   // "Water now" lasts at most 15 s
 const unsigned long MIN_REST_MS       = 60000;   // wait 1 min between automatic runs so the water can soak in
 const int           HARD_STOP_PERCENT = 85;      // never pump above this moisture, whatever the command
@@ -279,7 +280,9 @@ void loop() {
 
   if (now - lastSampleAt >= SAMPLE_INTERVAL_MS) {
     lastSampleAt = now;
-    moisturePercent = readMoisturePercent();
+    // Keep the last calm value while the pump runs and shortly after (the time limit still protects the pump)
+    bool settling = pumpOn || (everPumped && millis() - pumpStoppedAt < PUMP_SETTLE_MS);
+    if (!settling) moisturePercent = readMoisturePercent();
     updateAutoWatering(millis());
   }
 

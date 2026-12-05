@@ -49,6 +49,18 @@ public class ReadingIngestorTests
     // ----- "Water now" -----
 
     [Fact]
+    public async Task AfterRun_CalmReadingsReplaceTheDisturbedStopReading()
+    {
+        await PairedDevice(72);
+        await Send(72, pumpOn: true);
+        await Send(63, pumpOn: false);                         // the running pump pulled the reading down
+        Assert.Equal(63, Assert.Single(await Runs()).MoistureAfter);
+
+        await Send(71, pumpOn: false);                         // a few seconds later the reading is back
+        Assert.Equal(71, Assert.Single(await Runs()).MoistureAfter);
+    }
+
+    [Fact]
     public async Task WaterNow_FullFlow_RecordsManualRunAndNotifies()
     {
         await PairedDevice(40);

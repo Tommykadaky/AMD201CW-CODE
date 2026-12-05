@@ -114,6 +114,16 @@ public class ReadingIngestor(
                 device.TankCheckDueAtUtc = now.AddSeconds(settings.TankCheckDelaySeconds);
             }
         }
+        else if (!previousPumpOn && !req.PumpOn)
+        {
+            // Settling after a run: the latest calm reading is the real "after" value
+            var settleFrom = now.AddSeconds(-settings.PumpSettleSeconds);
+            var settling = await db.PumpRuns
+                .Where(p => p.DeviceId == device.Id && p.EndedAtUtc != null && p.EndedAtUtc >= settleFrom)
+                .OrderByDescending(p => p.EndedAtUtc)
+                .FirstOrDefaultAsync(ct);
+            if (settling is not null) settling.MoistureAfter = req.Moisture;
+        }
 
         // ----- 5. Live values -----
         device.LastSeenAtUtc = now;

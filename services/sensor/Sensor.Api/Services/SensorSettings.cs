@@ -23,6 +23,10 @@ public class SensorSettings
     public int ManualPumpMaxSeconds { get; set; } = 15;
     public int CommandTimeoutSeconds { get; set; } = 60;
 
+    // A running pump disturbs the sensor and water needs time to reach the probe, so the reading taken
+    // when the pump stops is too low. Readings in this window after a run keep updating its "after" value.
+    public int PumpSettleSeconds { get; set; } = 90;
+
     // The device never pumps above this moisture (same value as HARD_STOP_PERCENT in the firmware),
     // so the server refuses a "Water now" command it knows the device would ignore.
     public int HardStopPercent { get; set; } = 85;

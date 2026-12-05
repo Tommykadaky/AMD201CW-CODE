@@ -62,6 +62,6 @@ export const sensorApi = (authFetch: AuthFetch) => ({
 
   history: (deviceId: string, hours = 24) => authFetch<History>(`${base}/${id(deviceId)}/history?hours=${hours}`),
 
-  water: (deviceId: string, seconds = 5) =>
+  water: (deviceId: string, seconds = 2) =>
     authFetch<{ seconds: number; message: string }>(`${base}/${id(deviceId)}/water`, { method: "POST", ...json({ seconds }) }),
 });

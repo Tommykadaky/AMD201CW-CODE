@@ -29,7 +29,7 @@ const native = Platform.OS !== "web";
 
 // Demo values shown only while no sensor is paired
 const DEMO_MOISTURE = 42;
-const PUMP_SECONDS = 5;
+const PUMP_SECONDS = 2;
 
 // "12s ago" / "5m ago" / "3h ago"
 function ago(seconds: number | null, t: Strings) {

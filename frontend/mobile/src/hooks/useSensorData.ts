@@ -99,7 +99,11 @@ export async function waterAndWait(
     await sleep(1500);
     const now = await api.get(device.id);
     // Finished = a new pump run exists and the pump is off again
-    if (!now.pumpOn && now.lastWateredAtUtc && now.lastWateredAtUtc !== before) return now;
+    if (!now.pumpOn && now.lastWateredAtUtc && now.lastWateredAtUtc !== before) {
+      // The reading sent when the pump stops is disturbed by the pump: show the next calm one
+      await sleep(6000);
+      return isAlive() ? await api.get(device.id) : now;
+    }
   }
   throw new Error("timeout");
 }
