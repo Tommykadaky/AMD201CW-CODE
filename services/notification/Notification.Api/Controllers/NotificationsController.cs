@@ -10,13 +10,13 @@ using Notification.Api.Services;
 
 namespace Notification.Api.Controllers;
 
-// Moi API o day deu can dang nhap (gui kem token). Nguoi dung chi thay thong bao cua chinh minh.
+// Every API here needs a logged-in user (send the token). Users only see their own notifications.
 [ApiController]
 [Route("api/notifications")]
 [Authorize]
 public class NotificationsController(NotificationDbContext db) : ControllerBase
 {
-    // GET /api/notifications?take=30   -> thong bao moi nhat + so thong bao chua doc
+    // GET /api/notifications?take=30   -> newest notifications + unread count
     [HttpGet]
     public async Task<ActionResult<NotificationListDto>> List([FromQuery] int take = 30)
     {
@@ -33,13 +33,13 @@ public class NotificationsController(NotificationDbContext db) : ControllerBase
         return Ok(new NotificationListDto(unread, rows.Select(ToDto).ToList()));
     }
 
-    // POST /api/notifications/{id}/read   -> danh dau da doc 1 thong bao
+    // POST /api/notifications/{id}/read   -> mark one notification as read
     [HttpPost("{id:guid}/read")]
     public async Task<IActionResult> MarkRead(Guid id)
     {
         if (CurrentUser.Id(User) is not Guid me) return Unauthorized();
 
-        // Loc theo UserId: nguoi khac khong danh dau duoc thong bao cua minh (404, khong lo la no ton tai)
+        // Filtered by UserId: nobody can mark another user's notification (404, does not reveal it exists)
         var item = await db.Notifications.FirstOrDefaultAsync(n => n.Id == id && n.UserId == me);
         if (item is null) return NotFound(new ErrorResponse("Notification not found."));
 
@@ -51,7 +51,7 @@ public class NotificationsController(NotificationDbContext db) : ControllerBase
         return NoContent();
     }
 
-    // POST /api/notifications/read-all   -> danh dau da doc tat ca
+    // POST /api/notifications/read-all   -> mark all as read
     [HttpPost("read-all")]
     public async Task<IActionResult> MarkAllRead()
     {
@@ -64,7 +64,7 @@ public class NotificationsController(NotificationDbContext db) : ControllerBase
         return NoContent();
     }
 
-    // DELETE /api/notifications/{id}   -> xoa 1 thong bao cua minh
+    // DELETE /api/notifications/{id}   -> delete one of your notifications
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id)
     {
@@ -89,7 +89,7 @@ public class NotificationsController(NotificationDbContext db) : ControllerBase
             }
             catch (JsonException)
             {
-                // Du lieu tham so hong thi bo qua, app van hien Title/Body
+                // Broken parameter data is ignored, the app still shows Title/Body
             }
         }
         return new NotificationDto(n.Id, n.Type, n.Title, n.Body, data, n.CreatedAt, n.ReadAt is not null);

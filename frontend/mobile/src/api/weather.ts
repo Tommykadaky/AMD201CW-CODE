@@ -1,4 +1,4 @@
-// Goi API cua Reminder service (services/reminder): thoi tiet + canh bao nang nong
+// Calls to the Reminder service (services/reminder): weather + heatwave alerts
 import { REMINDER_URL } from "./config";
 import type { AuthFetch } from "./http";
 
@@ -32,11 +32,11 @@ export interface WeatherReport {
   longitude: number;
   fetchedAtUtc: string;
   current: CurrentWeather;
-  forecast: DailyWeather[];   // [0] = hom nay, [1] = ngay mai
+  forecast: DailyWeather[];   // [0] = today, [1] = tomorrow
   heatwave: Heatwave;
 }
 
 export const weatherApi = (authFetch: AuthFetch) => ({
-  // Khong gui toa do -> server dung mac dinh TP. Ho Chi Minh
+  // No coordinates -> the server defaults to Ho Chi Minh City
   get: () => authFetch<WeatherReport>(`${REMINDER_URL}/api/weather`),
 });

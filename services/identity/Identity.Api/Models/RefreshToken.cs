@@ -1,7 +1,7 @@
 namespace Identity.Api.Models;
 
-// Refresh token song lau hon access token.
-// Dang xuat = danh dau token nay da bi thu hoi (RevokedAt).
+// A refresh token lives longer than an access token.
+// Logging out = marking this token as revoked (RevokedAt).
 public class RefreshToken
 {
     public Guid Id { get; set; } = Guid.NewGuid();

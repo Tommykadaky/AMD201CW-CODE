@@ -1,6 +1,6 @@
 namespace Notification.Api.DTOs;
 
-// Du lieu tra ve cho app
+// Data returned to the app
 public record NotificationDto(
     Guid Id,
     string Type,

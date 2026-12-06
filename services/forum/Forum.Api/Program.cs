@@ -12,12 +12,12 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<ForumDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 
-// ===== Kiem tra token do Identity cap =====
-// Issuer, Audience, Key phai GIONG HET Identity service, neu khong token se bi tu choi (401)
+// ===== Validate tokens issued by Identity =====
+// Issuer, Audience and Key must MATCH the Identity service exactly, or tokens are rejected (401)
 var jwt = builder.Configuration.GetSection("Jwt");
 var jwtKey = jwt["Key"] ?? "";
 if (jwtKey.Length < 32)
-    throw new InvalidOperationException("Jwt:Key phai dai it nhat 32 ky tu va giong Identity service.");
+    throw new InvalidOperationException("Jwt:Key must be at least 32 characters and match the Identity service.");
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -37,7 +37,7 @@ builder.Services
     });
 builder.Services.AddAuthorization();
 
-// ===== CORS: cac trang web duoc phep goi API =====
+// ===== CORS: websites allowed to call the API =====
 var corsOrigins = builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? new[] { "http://localhost:8081" };
 builder.Services.AddCors(options =>
     options.AddPolicy("web", policy => policy
@@ -58,7 +58,7 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-// ===== Tu tao/cap nhat bang va bai dang mau khi khoi dong =====
+// ===== Create/update the tables and sample posts on startup =====
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ForumDbContext>();

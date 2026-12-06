@@ -14,15 +14,15 @@ builder.Services.AddDbContext<IdentityDbContext>(options =>
 // ===== JWT =====
 var jwtSettings = builder.Configuration.GetSection("Jwt").Get<JwtSettings>() ?? new JwtSettings();
 if (jwtSettings.Key.Length < 32)
-    throw new InvalidOperationException("Jwt:Key phai dai it nhat 32 ky tu (xem appsettings.Development.json).");
+    throw new InvalidOperationException("Jwt:Key must be at least 32 characters long (see appsettings.Development.json).");
 
 builder.Services.AddSingleton(jwtSettings);
 builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<PasswordResetService>();
 
-// ===== Gui email (quen mat khau) =====
-// Co "Smtp:Host" -> gui email that; chua co -> in ma ra terminal de chay thu
+// ===== Email (forgot password) =====
+// With "Smtp:Host" -> send real emails; without it -> print the code in the terminal for local testing
 var smtp = builder.Configuration.GetSection("Smtp").Get<SmtpSettings>() ?? new SmtpSettings();
 if (string.IsNullOrWhiteSpace(smtp.Host))
 {
@@ -52,8 +52,8 @@ builder.Services
     });
 builder.Services.AddAuthorization();
 
-// ===== CORS: cac trang web duoc phep goi API (danh sach o appsettings.json, muc "Cors:Origins") =====
-// App tren dien thoai khong bi CORS chan, chi trinh duyet moi can.
+// ===== CORS: websites allowed to call the API (list in appsettings.json, "Cors:Origins") =====
+// Only browsers enforce CORS.
 var corsOrigins = builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? new[] { "http://localhost:8081" };
 builder.Services.AddCors(options =>
     options.AddPolicy("web", policy => policy
@@ -66,7 +66,7 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-// ===== Tu tao/cap nhat bang va tai khoan Admin khi khoi dong =====
+// ===== Create/update the tables and the Admin account on startup =====
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<IdentityDbContext>();

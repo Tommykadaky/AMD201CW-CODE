@@ -12,7 +12,7 @@ public class GardenDbContext(DbContextOptions<GardenDbContext> options) : DbCont
         modelBuilder.Entity<WateringDay>(e =>
         {
             e.ToTable("WateringDays");
-            // Khoa 2 cot: 1 nguoi chi co 1 dong cho moi ngay (khong the tao trung)
+            // Two-column key: one row per user per day (no duplicates possible)
             e.HasKey(w => new { w.UserId, w.Date });
         });
     }

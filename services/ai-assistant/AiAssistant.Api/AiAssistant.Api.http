@@ -1,12 +1,12 @@
-### Test AI Assistant service bang extension REST Client trong VS Code
-### Can chay: Identity (5101), AiAssistant (5106). Can API key (xem HUONG-DAN-THAN.md muc AI)
+### Test the AI Assistant service with the REST Client extension in VS Code
+### Needs: Identity (5101), AiAssistant (5106) and an API key (see README, Quick start)
 @host = http://localhost:5106
 @identity = http://localhost:5101
 
-### 1. Service con song khong -> 200 {"status":"ok"}
+### 1. Is the service alive -> 200 {"status":"ok"}
 GET {{host}}/health
 
-### 2. Dang nhap lay token
+### 2. Log in to get a token
 # @name login
 POST {{identity}}/api/auth/login
 Content-Type: application/json
@@ -16,7 +16,7 @@ Content-Type: application/json
   "password": "12345678"
 }
 
-### 3. Hoi AI che do Care Plan -> 200 {"reply":"..."} (503 neu chua dat API key)
+### 3. Ask the AI in Care Plan mode -> 200 {"reply":"..."} (503 without an API key)
 POST {{host}}/api/ai/chat
 Authorization: Bearer {{login.response.body.accessToken}}
 Content-Type: application/json
@@ -46,7 +46,7 @@ Content-Type: application/json
   "messages": [ { "role": "user", "content": "hi" } ]
 }
 
-### 6. Tin cuoi khong phai cua user -> 400
+### 6. Last message is not from the user -> 400
 POST {{host}}/api/ai/chat
 Authorization: Bearer {{login.response.body.accessToken}}
 Content-Type: application/json
@@ -56,7 +56,7 @@ Content-Type: application/json
   "messages": [ { "role": "user", "content": "hi" }, { "role": "assistant", "content": "hello" } ]
 }
 
-### 7. Khong gui token -> 401 (bao mat)
+### 7. No token -> 401 (security)
 POST {{host}}/api/ai/chat
 Content-Type: application/json
 

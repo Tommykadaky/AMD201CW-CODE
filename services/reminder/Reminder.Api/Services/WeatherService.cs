@@ -3,7 +3,7 @@ using Reminder.Api.DTOs;
 
 namespace Reminder.Api.Services;
 
-// Lay thoi tiet (co nho tam trong bo nho) de khong goi Open-Meteo moi lan nguoi dung mo app.
+// Gets the weather (cached in memory) so Open-Meteo is not called every time a user opens the app.
 public class WeatherService(OpenMeteoClient client, IMemoryCache cache, IConfiguration config)
 {
     public async Task<WeatherReportDto> GetAsync(
@@ -21,7 +21,7 @@ public class WeatherService(OpenMeteoClient client, IMemoryCache cache, IConfigu
             cache.Set(key, report, TimeSpan.FromMinutes(minutes));
         }
 
-        // Ten dia diem theo nguoi goi, khong theo ban luu tam
+        // Place name follows the caller, not the cached copy
         return report with { LocationName = locationName };
     }
 }

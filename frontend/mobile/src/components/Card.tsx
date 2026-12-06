@@ -1,7 +1,7 @@
 import { View, type ViewProps } from "react-native";
 import { cardShadow, colors, radius } from "../theme";
 
-// The trang bo goc 20, bong nhe - khoi giao dien chinh trong mockup
+// White card with 20px corners and a soft shadow - the main building block of the mockup
 export function Card({ style, ...rest }: ViewProps) {
   return (
     <View

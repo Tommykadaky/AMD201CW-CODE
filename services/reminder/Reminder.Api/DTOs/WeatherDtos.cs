@@ -1,6 +1,6 @@
 namespace Reminder.Api.DTOs;
 
-// Thoi tiet hien tai
+// Current weather
 //   Condition: ma ngan gon (clear, partly_cloudy, rain...) de app tu dich va chon icon
 public record CurrentWeatherDto(
     double TemperatureC,
@@ -10,7 +10,7 @@ public record CurrentWeatherDto(
     string Condition,
     bool IsDay);
 
-// Du bao 1 ngay
+// One day's forecast
 public record DailyWeatherDto(
     string Date,
     double MinC,
@@ -18,21 +18,21 @@ public record DailyWeatherDto(
     int RainChancePercent,
     string Condition);
 
-// Canh bao nang nong (ngay >= ThresholdC do C theo cau hinh Weather:HeatwaveThresholdC)
+// Heatwave alert (days >= ThresholdC degrees C, from Weather:HeatwaveThresholdC)
 public record HeatwaveDto(
     bool Today,
     bool Tomorrow,
     double ThresholdC,
     double? TomorrowMaxC);
 
-// Du lieu tra ve cho app
+// Data returned to the app
 public record WeatherReportDto(
     string LocationName,
     double Latitude,
     double Longitude,
     DateTime FetchedAtUtc,
     CurrentWeatherDto Current,
-    List<DailyWeatherDto> Forecast,   // ngay 0 = hom nay, ngay 1 = ngay mai...
+    List<DailyWeatherDto> Forecast,   // day 0 = today, day 1 = tomorrow...
     HeatwaveDto Heatwave);
 
 // App doc loi tu truong "message" (giong Identity va Forum)

@@ -1,4 +1,4 @@
-// Goi cac API cua Identity service (services/identity)
+// Calls to the Identity service (services/identity)
 import { API_URL } from "./config";
 import { requestJson, type AuthFetch } from "./http";
 
@@ -32,7 +32,7 @@ export function register(displayName: string, email: string, password: string) {
   });
 }
 
-// Dung refresh token de lay cap token moi khi access token het han
+// Use the refresh token to get a new pair of tokens when the access token expires
 export function refresh(refreshToken: string) {
   return requestJson<AuthResponse>(`${API_URL}/api/auth/refresh`, {
     method: "POST",
@@ -47,7 +47,7 @@ export function logout(refreshToken: string) {
   });
 }
 
-// Quen mat khau buoc 1: xin ma 6 so gui qua email
+// Forgot password step 1: request a 6-digit code by email
 export function forgotPassword(email: string) {
   return requestJson<{ message: string }>(`${API_URL}/api/auth/forgot-password`, {
     method: "POST",
@@ -55,7 +55,7 @@ export function forgotPassword(email: string) {
   });
 }
 
-// Quen mat khau buoc 2: nhap ma + mat khau moi. Dung ma -> server tra ve token (dang nhap luon)
+// Forgot password step 2: code + new password. Correct code -> the server returns tokens (logs in)
 export function resetPassword(email: string, code: string, newPassword: string) {
   return requestJson<AuthResponse>(`${API_URL}/api/auth/reset-password`, {
     method: "POST",
@@ -63,7 +63,7 @@ export function resetPassword(email: string, code: string, newPassword: string) 
   });
 }
 
-// Doi mat khau (can dang nhap). Server tra ve cap token moi, cac may khac bi dang xuat
+// Change password (needs login). The server returns new tokens and logs out other devices
 export function changePassword(authFetch: AuthFetch, currentPassword: string, newPassword: string) {
   return authFetch<AuthResponse>(`${API_URL}/api/auth/password`, {
     method: "PUT",

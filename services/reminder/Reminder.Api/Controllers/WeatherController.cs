@@ -10,7 +10,7 @@ using Reminder.Api.Services;
 
 namespace Reminder.Api.Controllers;
 
-// Can dang nhap (gui kem token) vi API nay con gui thong bao nang nong cho dung nguoi dang goi.
+// Needs a logged-in user (send the token) because this API also sends heatwave alerts to the caller.
 [ApiController]
 [Route("api/weather")]
 [Authorize]
@@ -20,8 +20,8 @@ public class WeatherController(
     IConfiguration config,
     ILogger<WeatherController> logger) : ControllerBase
 {
-    // Nho cac thong bao nang nong da gui (theo nguoi + ngay) de khong gui lai moi lan mo app.
-    // Neu co bi mat khi khoi dong lai service thi Notification service van chan trung nho DedupKey.
+    // Remember heatwave alerts already sent (per user + day) so they are not resent on every app open.
+    // If this is lost on restart, the Notification service still blocks duplicates with the DedupKey.
     private static readonly ConcurrentDictionary<string, byte> SentAlerts = new();
 
     // GET /api/weather                         -> thoi tiet o dia diem mac dinh (TP.HCM)
@@ -53,7 +53,7 @@ public class WeatherController(
         catch (Exception ex) when (!ct.IsCancellationRequested &&
                                    ex is HttpRequestException or TaskCanceledException or InvalidOperationException or JsonException)
         {
-            logger.LogWarning("Khong lay duoc thoi tiet: {Message}", ex.Message);
+            logger.LogWarning("Could not get the weather: {Message}", ex.Message);
             return StatusCode(502, new ErrorResponse("Weather data is unavailable right now. Please try again in a moment."));
         }
 
@@ -61,7 +61,7 @@ public class WeatherController(
         return Ok(report);
     }
 
-    // Du bao ngay mai nang nong -> gui 1 thong bao qua RabbitMQ (moi nguoi, moi ngay 1 lan)
+    // Heatwave forecast for tomorrow -> send one notification through RabbitMQ (once per user per day)
     private void SendHeatwaveAlertIfNeeded(Guid userId, WeatherReportDto report)
     {
         if (!report.Heatwave.Tomorrow || report.Forecast.Count < 2) return;
@@ -86,8 +86,8 @@ public class WeatherController(
             DedupKey: dedupKey,
             OccurredAtUtc: DateTime.UtcNow);
 
-        // Khong cho gui xong moi tra thoi tiet cho app (RabbitMQ cham/tat khong duoc lam cham man hinh).
-        // PublishAsync khong bao gio nem loi; gui that bai thi bo khoa de lan mo app sau thu lai.
+        // Do not wait for the send before returning the weather (a slow/down RabbitMQ must not slow the screen).
+        // PublishAsync never throws; if sending failed, remove the key so the next app open tries again.
         _ = publisher.PublishAsync(message, CancellationToken.None).ContinueWith(
             t =>
             {

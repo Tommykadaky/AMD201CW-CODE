@@ -1,4 +1,4 @@
-// Text dung font Inter theo mockup: <Txt weight="semibold" size={16}>...</Txt>
+// Text in the mockup's Inter font: <Txt weight="semibold" size={16}>...</Txt>
 import { Text, type TextProps, type TextStyle } from "react-native";
 import { colors, fonts } from "../theme";
 

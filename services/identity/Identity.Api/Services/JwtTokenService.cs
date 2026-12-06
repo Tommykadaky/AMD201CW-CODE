@@ -18,8 +18,8 @@ public class JwtSettings
 
 public class JwtTokenService(JwtSettings settings)
 {
-    // Tao access token: chua id, email, ten va role cua user.
-    // Cac service khac (qua Gateway) doc token nay de biet ai dang goi.
+    // Creates the access token: holds the user's id, email, name and role.
+    // The other services (through the Gateway) read this token to know who is calling.
     public (string Token, DateTime ExpiresAt) CreateAccessToken(User user)
     {
         var expiresAt = DateTime.UtcNow.AddMinutes(settings.AccessTokenMinutes);
@@ -43,7 +43,7 @@ public class JwtTokenService(JwtSettings settings)
         return (new JwtSecurityTokenHandler().WriteToken(token), expiresAt);
     }
 
-    // Refresh token chi la mot chuoi ngau nhien, luu trong database
+    // A refresh token is just a random string stored in the database
     public RefreshToken CreateRefreshToken(Guid userId) => new()
     {
         Token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64)),

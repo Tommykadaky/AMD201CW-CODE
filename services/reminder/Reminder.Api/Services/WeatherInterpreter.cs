@@ -4,12 +4,12 @@ using Reminder.Api.DTOs;
 
 namespace Reminder.Api.Services;
 
-// Chuyen du lieu JSON tho cua Open-Meteo thanh du lieu cua TreeO.
-// Cac ham thuan (khong goi mang) nen viet unit test duoc.
+// Turns Open-Meteo's raw JSON into TreeO data.
+// Pure functions (no network calls) so they can be unit tested.
 public static class WeatherInterpreter
 {
-    // Ma thoi tiet WMO (Open-Meteo dung) -> ma ngan gon de app dich va chon icon
-    // Bang ma: https://open-meteo.com/en/docs (muc "WMO Weather interpretation codes")
+    // WMO weather code (used by Open-Meteo) -> short code the app translates and picks an icon for
+    // Code table: https://open-meteo.com/en/docs ("WMO Weather interpretation codes")
     public static string ConditionFromWmo(int code) => code switch
     {
         0 => "clear",
@@ -26,7 +26,7 @@ public static class WeatherInterpreter
         _ => "unknown",
     };
 
-    // Nang nong: nhiet do cao nhat trong ngay >= nguong (mac dinh 35 do C)
+    // Heatwave: the day's highest temperature >= threshold (default 35 degrees C)
     public static bool IsHeatwaveDay(double maxTempC, double thresholdC) => maxTempC >= thresholdC;
 
     public static HeatwaveDto BuildHeatwave(IReadOnlyList<DailyWeatherDto> forecast, double thresholdC)
@@ -37,8 +37,8 @@ public static class WeatherInterpreter
         return new HeatwaveDto(today, tomorrow, thresholdC, tomorrowMax);
     }
 
-    // Doc JSON tra ve tu https://api.open-meteo.com/v1/forecast (xem OpenMeteoClient de biet cac tham so da xin)
-    // Nem InvalidOperationException neu thieu truong can thiet.
+    // Reads the JSON from https://api.open-meteo.com/v1/forecast (see OpenMeteoClient for the requested fields)
+    // Throws InvalidOperationException when a required field is missing.
     public static WeatherReportDto Parse(
         string json, string locationName, double latitude, double longitude, double heatwaveThresholdC, DateTime nowUtc)
     {
@@ -46,7 +46,7 @@ public static class WeatherInterpreter
         var root = doc.RootElement;
 
         if (!root.TryGetProperty("current", out var cur) || !root.TryGetProperty("daily", out var daily))
-            throw new InvalidOperationException("Open-Meteo khong tra ve muc current/daily.");
+            throw new InvalidOperationException("Open-Meteo returned no current/daily section.");
 
         var current = new CurrentWeatherDto(
             TemperatureC: Round1(Num(cur, "temperature_2m")),
@@ -65,7 +65,7 @@ public static class WeatherInterpreter
         var forecast = new List<DailyWeatherDto>();
         for (var i = 0; i < dates.GetArrayLength(); i++)
         {
-            // Ngay cuoi cua du bao co the thieu so lieu (null) -> bo qua ngay do
+            // The last forecast day may have missing values (null) -> skip that day
             if (max[i].ValueKind != JsonValueKind.Number || min[i].ValueKind != JsonValueKind.Number) continue;
 
             forecast.Add(new DailyWeatherDto(
@@ -76,7 +76,7 @@ public static class WeatherInterpreter
                 Condition: codes[i].ValueKind == JsonValueKind.Number ? ConditionFromWmo(codes[i].GetInt32()) : "unknown"));
         }
 
-        if (forecast.Count == 0) throw new InvalidOperationException("Open-Meteo khong co du bao ngay.");
+        if (forecast.Count == 0) throw new InvalidOperationException("Open-Meteo returned no daily forecast.");
 
         return new WeatherReportDto(
             locationName, latitude, longitude, nowUtc, current, forecast,
@@ -99,7 +99,7 @@ public static class WeatherInterpreter
 
     private static double Round1(double v) => Math.Round(v, 1, MidpointRounding.AwayFromZero);
 
-    // Khoa cache: lam tron toa do 2 so thap phan (~1 km) de nhieu nguoi o gan nhau dung chung 1 ket qua
+    // Cache key: coordinates rounded to 2 decimals (~1 km) so nearby users share one result
     public static string CacheKey(double latitude, double longitude) =>
         string.Create(CultureInfo.InvariantCulture, $"weather:{Math.Round(latitude, 2):0.00}:{Math.Round(longitude, 2):0.00}");
 }

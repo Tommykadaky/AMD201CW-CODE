@@ -4,15 +4,15 @@ using Notification.Api.Data;
 
 namespace Notification.Api.Messaging;
 
-// Doc va kiem tra tin nhan RabbitMQ truoc khi luu.
-// Tach rieng thanh ham thuan (khong dung database, khong dung RabbitMQ) de viet unit test.
+// Reads and validates a RabbitMQ message before saving it.
+// Kept as a pure function (no database, no RabbitMQ) so it can be unit tested.
 public static class NotificationMessageParser
 {
-    // Web = camelCase + khong phan biet hoa thuong, khop voi cach cac service khac gui
+    // Web = camelCase + case-insensitive, matching how the other services send
     public static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
-    // true: tin hop le, "message" da duoc cat gon cho vua do dai cot trong database
-    // false: tin hong -> "error" noi ly do (consumer se bo tin nay, khong gui lai hang doi)
+    // true: valid message, "message" is trimmed to fit the database columns
+    // false: broken message -> "error" says why (the consumer drops it instead of requeueing)
     public static bool TryParse(ReadOnlySpan<byte> body, out NotificationRequested? message, out string error)
     {
         message = null;
@@ -25,18 +25,18 @@ public static class NotificationMessageParser
         }
         catch (JsonException ex)
         {
-            error = "JSON khong hop le: " + ex.Message;
+            error = "Invalid JSON: " + ex.Message;
             return false;
         }
 
         if (raw is null)
         {
-            error = "Tin nhan rong.";
+            error = "Empty message.";
             return false;
         }
         if (raw.UserId == Guid.Empty)
         {
-            error = "Thieu userId.";
+            error = "Missing userId.";
             return false;
         }
 
@@ -44,12 +44,12 @@ public static class NotificationMessageParser
         var title = (raw.Title ?? "").Trim();
         if (type.Length == 0)
         {
-            error = "Thieu type.";
+            error = "Missing type.";
             return false;
         }
         if (title.Length == 0)
         {
-            error = "Thieu title.";
+            error = "Missing title.";
             return false;
         }
 
@@ -57,7 +57,7 @@ public static class NotificationMessageParser
             ? null
             : Truncate(raw.DedupKey.Trim(), NotificationLimits.DedupKey);
 
-        // Toi da 10 tham so, moi tham so cat con 100 ky tu
+        // At most 10 parameters, each cut to 100 characters
         Dictionary<string, string>? data = null;
         if (raw.Data is { Count: > 0 })
         {

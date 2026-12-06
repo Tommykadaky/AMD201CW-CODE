@@ -1,5 +1,5 @@
-// Man TreeO AI: 2 che do Care Plan / Feng Shui, chat
-// Cau tra loi that tu AI Assistant service (services/ai-assistant); service goi mo hinh AI bang API key dat o phia server
+// TreeO AI screen: Care Plan / Feng Shui modes, chat
+// Real answers from the AI Assistant service (services/ai-assistant), which calls the AI model with an API key kept on the server
 import { useRef, useState } from "react";
 import { Pressable, ScrollView, TextInput, View, type ScrollViewInstance } from "react-native";
 import { Screen } from "../../components/Screen";
@@ -10,7 +10,7 @@ import { aiApi, type AiMode, type ChatTurn } from "../../api/ai";
 import { useLang } from "../../i18n/LanguageContext";
 import { cardShadow, colors, fonts, radius } from "../../theme";
 
-// kind "greeting": loi chao, hien theo ngon ngu dang chon (khong gui len AI)
+// kind "greeting": the welcome message in the chosen language (not sent to the AI)
 type Message = { id: number; role: "ai" | "user"; text: string; kind?: "greeting" | "error" };
 
 const MODE_KEYS: AiMode[] = ["care", "fengshui"];
@@ -30,7 +30,7 @@ export default function AiScreen() {
     [t.aiChipFs1, t.aiChipFs2, t.aiChipFs3],
   ];
 
-  // Doi che do -> bat dau cuoc tro chuyen moi (tranh tron lich su Care Plan voi Feng Shui)
+  // Switching mode -> start a new conversation (keeps Care Plan and Feng Shui histories apart)
   function changeMode(i: number) {
     if (i === mode || sending) return;
     setMode(i);
@@ -41,7 +41,7 @@ export default function AiScreen() {
     const q = draft.trim();
     if (!q || sending) return;
 
-    // Lich su gui len AI: bo loi chao va tin loi, doi "ai" -> "assistant"
+    // History sent to the AI: drop the greeting and error messages, rename "ai" -> "assistant"
     const history: ChatTurn[] = [
       ...messages
         .filter((m) => !m.kind)
@@ -65,7 +65,7 @@ export default function AiScreen() {
   return (
     <Screen>
       <View style={{ flex: 1 }}>
-      {/* Dau trang + chon che do */}
+      {/* Header + mode switch */}
       <View style={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 12, gap: 14, backgroundColor: "#FFFFFF", borderBottomWidth: 1, borderBottomColor: colors.divider }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
           <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" }}>
@@ -97,7 +97,7 @@ export default function AiScreen() {
         </View>
       </View>
 
-      {/* Tin nhan */}
+      {/* Messages */}
       <ScrollView
         ref={scroll}
         style={{ flex: 1 }}
@@ -134,7 +134,7 @@ export default function AiScreen() {
         ))}
       </ScrollView>
 
-      {/* O nhap */}
+      {/* Input box */}
       <View style={{ flexDirection: "row", gap: 8, alignItems: "center", paddingHorizontal: 16, paddingTop: 10 }}>
         <TextInput
           value={draft}

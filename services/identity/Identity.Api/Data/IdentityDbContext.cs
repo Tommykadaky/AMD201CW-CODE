@@ -13,7 +13,7 @@ public class IdentityDbContext(DbContextOptions<IdentityDbContext> options) : Db
     {
         modelBuilder.Entity<User>(e =>
         {
-            e.HasIndex(u => u.Email).IsUnique();   // Khong cho 2 tai khoan trung email
+            e.HasIndex(u => u.Email).IsUnique();   // No two accounts with the same email
             e.Property(u => u.Email).HasMaxLength(256);
             e.Property(u => u.DisplayName).HasMaxLength(50);
             e.Property(u => u.Role).HasMaxLength(20);
@@ -35,7 +35,7 @@ public class IdentityDbContext(DbContextOptions<IdentityDbContext> options) : Db
             e.HasOne(c => c.User)
              .WithMany()
              .HasForeignKey(c => c.UserId)
-             .OnDelete(DeleteBehavior.Cascade);   // Xoa user -> xoa luon cac ma
+             .OnDelete(DeleteBehavior.Cascade);   // Deleting a user also deletes their codes
         });
     }
 }

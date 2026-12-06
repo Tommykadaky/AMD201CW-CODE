@@ -1,4 +1,4 @@
-// Trang thai dang nhap dung chung cho toan app
+// Login state shared by the whole app
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import * as api from "../api/auth";
 import type { AuthResponse, UserInfo } from "../api/auth";
@@ -6,9 +6,9 @@ import { ApiError, requestJson, type AuthFetch } from "../api/http";
 import { getItem, removeItem, setItem, SESSION_KEY } from "./storage";
 
 interface AuthState {
-  ready: boolean;              // da doc xong phien dang nhap da luu chua
+  ready: boolean;              // whether the saved session has been read
   user: UserInfo | null;
-  authFetch: AuthFetch;        // goi API can dang nhap
+  authFetch: AuthFetch;        // API call for logged-in requests
   login: (email: string, password: string) => Promise<void>;
   register: (displayName: string, email: string, password: string) => Promise<void>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
@@ -22,9 +22,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<AuthResponse | null>(null);
   const [ready, setReady] = useState(false);
 
-  // Ban moi nhat cua phien, de cac ham async luon doc dung token
+  // Latest copy of the session, so async functions always read the current token
   const sessionRef = useRef<AuthResponse | null>(null);
-  // Neu nhieu request cung het han 1 luc, chi goi refresh 1 lan
+  // If several requests expire at once, refresh only once
   const refreshing = useRef<Promise<AuthResponse | null> | null>(null);
 
   const keep = useCallback(async (data: AuthResponse | null) => {
@@ -34,8 +34,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     else await removeItem(SESSION_KEY);
   }, []);
 
-  // Mo app: doc lai phien da luu. Access token het han cung giu lai,
-  // vi refresh token (song 7 ngay) van co the doi lay token moi.
+  // On app start: read the saved session. Keep it even if the access token expired,
+  // because the refresh token (valid 7 days) can still get a new one.
   useEffect(() => {
     getItem(SESSION_KEY)
       .then((raw) => {
@@ -48,7 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setReady(true));
   }, []);
 
-  // Doi token moi bang refresh token. That bai -> dang xuat
+  // Get new tokens with the refresh token. On failure -> log out
   const refreshSession = useCallback(async () => {
     if (!refreshing.current) {
       refreshing.current = (async () => {
@@ -69,7 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return refreshing.current;
   }, [keep]);
 
-  // Goi API kem token. Token het han (sap het han hoac server bao 401) -> tu gia han roi goi lai 1 lan
+  // Call the API with the token. Expired (about to expire or a 401 from the server) -> renew and retry once
   const authFetch: AuthFetch = useCallback(
     async <T,>(url: string, options: RequestInit = {}) => {
       let current = sessionRef.current;
@@ -113,10 +113,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     async logout() {
       const current = sessionRef.current;
-      // Xoa phien tren may TRUOC de man hinh ve Login ngay lap tuc...
+      // Clear the local session FIRST so the screen returns to Login at once...
       await keep(null);
-      // ...roi moi bao server thu hoi refresh token, khong bat nguoi dung cho.
-      // Mang cham hay server tat thi van dang xuat binh thuong.
+      // ...then ask the server to revoke the refresh token, without making the user wait.
+      // A slow network or a stopped server still logs out normally.
       if (current) api.logout(current.refreshToken).catch(() => {});
     },
   };

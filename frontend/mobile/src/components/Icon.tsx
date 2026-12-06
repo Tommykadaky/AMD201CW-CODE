@@ -1,4 +1,4 @@
-// Bo icon net (stroke) dung trong mockup, ve bang react-native-svg
+// Stroke icon set from the mockup, drawn with react-native-svg
 import { View } from "react-native";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { colors } from "../theme";

@@ -3,8 +3,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Identity.Api.Data;
 
-// Tao san 1 tai khoan Admin khi service khoi dong (neu chua co).
-// Email va mat khau lay tu cau hinh "SeedAdmin" trong appsettings.
+// Creates one Admin account when the service starts (if there is none yet).
+// Email and password come from the "SeedAdmin" section in appsettings.
 public static class AdminSeeder
 {
     public static async Task SeedAsync(IdentityDbContext db, IConfiguration config, ILogger logger)
@@ -14,7 +14,7 @@ public static class AdminSeeder
 
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
         {
-            logger.LogWarning("Chua cau hinh SeedAdmin, bo qua tao tai khoan Admin.");
+            logger.LogWarning("SeedAdmin is not configured, skipping the Admin account.");
             return;
         }
 

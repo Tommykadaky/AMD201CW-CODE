@@ -1,7 +1,7 @@
 namespace Identity.Api.Models;
 
-// Ma 6 so de dat lai mat khau khi quen.
-// Chi luu ban da bam (giong mat khau), song 15 phut, nhap sai toi da 5 lan.
+// 6-digit code to reset a forgotten password.
+// Only the hash is stored (like a password), valid for 15 minutes, at most 5 wrong tries.
 public class PasswordResetCode
 {
     public Guid Id { get; set; } = Guid.NewGuid();
@@ -12,5 +12,5 @@ public class PasswordResetCode
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime ExpiresAt { get; set; }
     public int FailedAttempts { get; set; }
-    public DateTime? UsedAt { get; set; }      // Da dung hoac da bi huy (co ma moi hon)
+    public DateTime? UsedAt { get; set; }      // Used, or cancelled because a newer code exists
 }

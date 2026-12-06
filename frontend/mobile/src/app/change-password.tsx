@@ -1,4 +1,4 @@
-// Man Doi mat khau (Settings -> Change password)
+// Change password screen (Settings -> Change password)
 import { useState } from "react";
 import { View } from "react-native";
 import { Field, FormError, PrimaryButton } from "../components/AuthForm";

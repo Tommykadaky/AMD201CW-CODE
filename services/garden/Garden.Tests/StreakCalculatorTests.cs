@@ -2,7 +2,7 @@ using Garden.Api.Services;
 
 namespace Garden.Tests;
 
-// Test logic tinh chuoi tuoi cay (khong can database, khong can mang). Chay: dotnet test
+// Tests the watering streak logic (no database, no network). Run: dotnet test
 public class StreakCalculatorTests
 {
     private static readonly DateOnly Today = new(2026, 11, 7);
@@ -37,7 +37,7 @@ public class StreakCalculatorTests
     [Fact]
     public void NotWateredYetToday_StreakSurvives_ButIsAtRisk()
     {
-        // Tuoi hom qua va hom kia, hom nay chua tuoi: chuoi van la 2 nhung sap mat
+        // Watered yesterday and the day before, not today: streak is still 2 but at risk
         var s = StreakCalculator.Compute([DaysAgo(2), DaysAgo(1)], Today);
 
         Assert.Equal(2, s.Current);
@@ -48,18 +48,18 @@ public class StreakCalculatorTests
     [Fact]
     public void MissedAFullDay_StreakResetsToZero()
     {
-        // Lan tuoi cuoi la 2 ngay truoc: da bo lo tron 1 ngay (hom qua)
+        // Last watering 2 days ago: a whole day (yesterday) was missed
         var s = StreakCalculator.Compute([DaysAgo(3), DaysAgo(2)], Today);
 
         Assert.Equal(0, s.Current);
-        Assert.Equal(2, s.Longest);       // ky luc cu van duoc giu
+        Assert.Equal(2, s.Longest);       // the old record is kept
         Assert.False(s.AtRisk);
     }
 
     [Fact]
     public void GapBreaksCurrentStreak()
     {
-        // Hom nay, hom qua co tuoi; 2 ngay truoc bo lo; 3 ngay truoc co tuoi
+        // Watered today and yesterday; missed 2 days ago; watered 3 days ago
         var s = StreakCalculator.Compute([Today, DaysAgo(1), DaysAgo(3)], Today);
 
         Assert.Equal(2, s.Current);
@@ -70,7 +70,7 @@ public class StreakCalculatorTests
     [Fact]
     public void LongestStreak_CanBeInThePast()
     {
-        // 5 ngay lien tiep cach day 10..14 ngay, roi chi tuoi hom nay
+        // 5 days in a row 10..14 days ago, then only today
         var past = Enumerable.Range(10, 5).Select(DaysAgo);
         var s = StreakCalculator.Compute(past.Append(Today), Today);
 
@@ -110,11 +110,11 @@ public class StreakCalculatorTests
     [Fact]
     public void TodayAt_UsesVietnamOffset_AcrossMidnight()
     {
-        // 18:00 UTC = 01:00 hom sau theo gio Viet Nam
+        // 18:00 UTC = 01:00 the next day in Vietnam
         var late = new DateTime(2026, 11, 7, 18, 0, 0, DateTimeKind.Utc);
         Assert.Equal(new DateOnly(2026, 11, 8), StreakCalculator.TodayAt(late, 7));
 
-        // 16:59 UTC = 23:59 cung ngay theo gio Viet Nam
+        // 16:59 UTC = 23:59 the same day in Vietnam
         var early = new DateTime(2026, 11, 7, 16, 59, 0, DateTimeKind.Utc);
         Assert.Equal(new DateOnly(2026, 11, 7), StreakCalculator.TodayAt(early, 7));
     }

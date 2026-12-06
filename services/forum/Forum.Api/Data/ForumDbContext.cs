@@ -18,7 +18,7 @@ public class ForumDbContext(DbContextOptions<ForumDbContext> options) : DbContex
             e.Property(p => p.AuthorName).HasMaxLength(50);
             e.Property(p => p.AuthorRole).HasMaxLength(20);
             e.Property(p => p.Content).HasMaxLength(1000);
-            e.HasIndex(p => p.CreatedAt);    // Lay bai moi nhat cho nhanh
+            e.HasIndex(p => p.CreatedAt);    // Fast lookup of the newest posts
             e.HasIndex(p => p.AuthorId);
         });
 
@@ -28,7 +28,7 @@ public class ForumDbContext(DbContextOptions<ForumDbContext> options) : DbContex
             e.HasOne(l => l.Post)
              .WithMany(p => p.Likes)
              .HasForeignKey(l => l.PostId)
-             .OnDelete(DeleteBehavior.Cascade);   // Xoa bai -> xoa luon cac luot tim
+             .OnDelete(DeleteBehavior.Cascade);   // Deleting a post also deletes its likes
         });
 
         modelBuilder.Entity<Follow>(e =>

@@ -1,4 +1,4 @@
-// Man Thong bao (bam chuong o man Garden). Du lieu that tu Notification service (services/notification).
+// Notifications screen (bell on the Garden screen). Real data from the Notification service (services/notification).
 import { useCallback, useState } from "react";
 import { ActivityIndicator, Pressable, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
@@ -49,7 +49,7 @@ export default function NotificationsScreen() {
     }, [load]),
   );
 
-  // Cap nhat giao dien ngay, loi thi tai lai de lay trang thai that tu server
+  // Update the screen at once; on error reload to get the real state from the server
   async function open(n: AppNotification) {
     // A private message notification opens that chat
     if (n.type === "message" && n.data?.senderId) {

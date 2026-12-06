@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Identity.Api.DTOs;
 
-// Du lieu app gui len
+// Data sent by the app
 public record RegisterRequest(
     [Required, StringLength(50, MinimumLength = 2)] string DisplayName,
     [Required, EmailAddress] string Email,
@@ -29,7 +29,7 @@ public record ChangePasswordRequest(
     [Required] string CurrentPassword,
     [Required, MinLength(8)] string NewPassword);
 
-// Du lieu tra ve cho app
+// Data returned to the app
 public record UserDto(Guid Id, string Email, string DisplayName, string Role);
 
 public record AuthResponse(

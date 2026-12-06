@@ -1,4 +1,4 @@
-// Goi API cua AI Assistant service (services/ai-assistant)
+// Calls to the AI Assistant service (services/ai-assistant)
 import { AI_URL } from "./config";
 import type { AuthFetch } from "./http";
 
@@ -10,7 +10,7 @@ export interface ChatTurn {
 }
 
 export const aiApi = (authFetch: AuthFetch) => ({
-  // Gui ca lich su hoi dap (service khong luu), tin cuoi la cua nguoi dung
+  // Send the whole chat history (the service stores nothing); the last message is the user's
   chat: (mode: AiMode, messages: ChatTurn[]) =>
     authFetch<{ reply: string }>(`${AI_URL}/api/ai/chat`, {
       method: "POST",

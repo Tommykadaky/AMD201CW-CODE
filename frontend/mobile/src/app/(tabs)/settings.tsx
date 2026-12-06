@@ -1,4 +1,4 @@
-// Man Settings & Profile: thong tin user that, doi ngon ngu, thiet bi IoT, dang xuat
+// Settings & Profile screen: real user details, language, IoT device, logout
 import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { router, type Href } from "expo-router";
@@ -50,7 +50,7 @@ export default function SettingsScreen() {
   async function handleLogout() {
     setLeaving(true);
     try {
-      await logout(); // Xoa token tren may; layout goc tu chuyen ve man Login (redirectTo="/login")
+      await logout(); // Clears the token in the browser; the root layout goes back to Login (redirectTo="/login")
     } finally {
       setLeaving(false);
     }
@@ -150,14 +150,14 @@ export default function SettingsScreen() {
           </View>
         </Card>
 
-        {/* Tai khoan */}
+        {/* Account */}
         <Card style={{ padding: 0, gap: 0, overflow: "hidden" }}>
           <Txt size={13} weight="semibold" color={colors.muted} style={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6 }}>{t.account}</Txt>
           <Row icon="lock" label={t.password_change} top href="/change-password" />
           <Row icon="bell" label={t.notifications} />
         </Card>
 
-        {/* Dang xuat */}
+        {/* Log out */}
         <Pressable
           onPress={handleLogout}
           disabled={leaving}

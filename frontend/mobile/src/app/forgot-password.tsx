@@ -1,5 +1,5 @@
-// Quen mat khau: buoc 1 nhap email -> buoc 2 nhap ma 6 so + mat khau moi
-// Dat lai thanh cong -> server tra ve token -> app dang nhap luon, vao man Garden
+// Forgot password: step 1 email -> step 2 the 6-digit code + new password
+// Reset succeeded -> the server returns tokens -> the app logs in and opens Garden
 import { useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 import { Link, useLocalSearchParams } from "expo-router";
@@ -10,7 +10,7 @@ import * as api from "../api/auth";
 import { useLang } from "../i18n/LanguageContext";
 import { colors } from "../theme";
 
-const RESEND_SECONDS = 60; // Khop voi server: 60 giay moi xin ma moi duoc
+const RESEND_SECONDS = 60; // Matches the server: a new code at most every 60 seconds
 
 export default function ForgotPasswordScreen() {
   const { resetPassword } = useAuth();
@@ -26,7 +26,7 @@ export default function ForgotPasswordScreen() {
   const [loading, setLoading] = useState(false);
   const [cooldown, setCooldown] = useState(0);
 
-  // Dem nguoc nut "Gui lai ma"
+  // Countdown for the "Resend code" button
   useEffect(() => {
     if (cooldown <= 0) return;
     const timer = setTimeout(() => setCooldown((c) => c - 1), 1000);
@@ -56,7 +56,7 @@ export default function ForgotPasswordScreen() {
     setLoading(true);
     try {
       await resetPassword(email.trim(), code.trim(), password);
-      // Dang nhap thanh cong -> layout goc tu chuyen sang cac tab
+      // Logged in -> the root layout switches to the tabs
     } catch (e) {
       setError((e as Error).message);
       setLoading(false);

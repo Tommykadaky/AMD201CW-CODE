@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Forum.Api.Controllers;
 
-// Moi API o day deu can dang nhap (gui kem token)
+// Every API here needs a logged-in user (send the token)
 [ApiController]
 [Route("api/forum")]
 [Authorize]
@@ -81,7 +81,7 @@ public class ForumController(ForumDbContext db, UserDirectory users) : Controlle
         return Created($"/api/forum/posts/{post.Id}", dto);
     }
 
-    // DELETE /api/forum/posts/{id}   (chi chu bai hoac Admin)
+    // DELETE /api/forum/posts/{id}   (only the author or an Admin)
     [HttpDelete("posts/{id:guid}")]
     public async Task<IActionResult> DeletePost(Guid id)
     {
@@ -104,7 +104,7 @@ public class ForumController(ForumDbContext db, UserDirectory users) : Controlle
         if (CurrentUser.Id(User) is not Guid me) return Unauthorized();
         if (!await db.Posts.AnyAsync(p => p.Id == id)) return NotFound(new ErrorResponse("Post not found."));
 
-        // Bam tim 2 lan cung chi tinh 1 (khong loi)
+        // Liking twice still counts once (no error)
         if (!await db.PostLikes.AnyAsync(l => l.PostId == id && l.UserId == me))
         {
             db.PostLikes.Add(new PostLike { PostId = id, UserId = me });
@@ -130,7 +130,7 @@ public class ForumController(ForumDbContext db, UserDirectory users) : Controlle
         return Ok(new LikeResult(await db.PostLikes.CountAsync(l => l.PostId == id), false));
     }
 
-    // POST /api/forum/follows/{authorId}   -> theo doi
+    // POST /api/forum/follows/{authorId}   -> follow
     [HttpPost("follows/{authorId:guid}")]
     public async Task<IActionResult> Follow(Guid authorId)
     {
@@ -146,7 +146,7 @@ public class ForumController(ForumDbContext db, UserDirectory users) : Controlle
         return NoContent();
     }
 
-    // DELETE /api/forum/follows/{authorId}   -> bo theo doi
+    // DELETE /api/forum/follows/{authorId}   -> unfollow
     [HttpDelete("follows/{authorId:guid}")]
     public async Task<IActionResult> Unfollow(Guid authorId)
     {

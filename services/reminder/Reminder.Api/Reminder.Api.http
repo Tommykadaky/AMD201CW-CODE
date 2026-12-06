@@ -1,12 +1,12 @@
-### Test Reminder service (thoi tiet) bang extension REST Client trong VS Code
-### Can chay: Docker, Identity (5101), Reminder (5104). Can Internet de goi Open-Meteo
+### Test the Reminder service (weather) with the REST Client extension in VS Code
+### Needs: Docker, Identity (5101), Reminder (5104). Internet is needed to call Open-Meteo
 @host = http://localhost:5104
 @identity = http://localhost:5101
 
-### 1. Service con song khong -> 200 {"status":"ok"}
+### 1. Is the service alive -> 200 {"status":"ok"}
 GET {{host}}/health
 
-### 2. Dang nhap lay token
+### 2. Log in to get a token
 # @name login
 POST {{identity}}/api/auth/login
 Content-Type: application/json
@@ -20,7 +20,7 @@ Content-Type: application/json
 GET {{host}}/api/weather
 Authorization: Bearer {{login.response.body.accessToken}}
 
-### 4. Thoi tiet Ha Noi
+### 4. Weather in Hanoi
 GET {{host}}/api/weather?lat=21.0285&lon=105.8542&name=Ha%20Noi
 Authorization: Bearer {{login.response.body.accessToken}}
 
@@ -28,9 +28,9 @@ Authorization: Bearer {{login.response.body.accessToken}}
 GET {{host}}/api/weather?lat=999&lon=0
 Authorization: Bearer {{login.response.body.accessToken}}
 
-### 6. Khong gui token -> 401 (bao mat)
+### 6. No token -> 401 (security)
 GET {{host}}/api/weather
 
-### 7. Thu canh bao nang nong: doi "HeatwaveThresholdC" trong appsettings.json xuong 20,
-### chay lai service, goi request 3. heatwave.tomorrow = true va co 1 thong bao "heatwave"
-### trong Notification service (xem HUONG-DAN-THAN.md muc Test).
+### 7. Try the heatwave alert: lower "HeatwaveThresholdC" in appsettings.json to 20,
+### restart the service and run request 3. heatwave.tomorrow = true and a "heatwave" notification appears
+### in the Notification service (see HUONG-DAN.md, Part 2, Test).

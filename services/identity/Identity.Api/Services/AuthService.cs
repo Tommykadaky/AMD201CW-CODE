@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Identity.Api.Services;
 
-// Loi nghiep vu co thong bao than thien de tra ve cho app
+// Business error with a friendly message for the app
 public class AuthException(string message, int statusCode = 400) : Exception(message)
 {
     public int StatusCode { get; } = statusCode;
@@ -25,7 +25,7 @@ public class AuthService(IdentityDbContext db, JwtTokenService jwt)
             Email = email,
             DisplayName = req.DisplayName.Trim(),
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(req.Password),
-            Role = Roles.User,   // Dang ky cong khai luon la User, Admin chi do he thong tao
+            Role = Roles.User,   // Public sign-up is always User; Admins are only created by the system
         };
 
         db.Users.Add(user);
@@ -38,14 +38,14 @@ public class AuthService(IdentityDbContext db, JwtTokenService jwt)
         var email = req.Email.Trim().ToLowerInvariant();
         var user = await db.Users.FirstOrDefaultAsync(u => u.Email == email);
 
-        // Cung mot thong bao cho ca 2 truong hop de khong lo email nao da ton tai
+        // Same message in both cases so it does not reveal which emails exist
         if (user is null || !BCrypt.Net.BCrypt.Verify(req.Password, user.PasswordHash))
             throw new AuthException("Incorrect email or password.", 401);
 
         return await IssueTokensAsync(user);
     }
 
-    // Dung refresh token cu de lay cap token moi (token cu bi thu hoi)
+    // Use the old refresh token to get a new pair of tokens (the old one is revoked)
     public async Task<AuthResponse> RefreshAsync(string refreshToken)
     {
         var stored = await db.RefreshTokens
@@ -59,7 +59,7 @@ public class AuthService(IdentityDbContext db, JwtTokenService jwt)
         return await IssueTokensAsync(stored.User);
     }
 
-    // Dang xuat: thu hoi refresh token, khong lam moi duoc nua
+    // Logout: revoke the refresh token so it can no longer be used
     public async Task LogoutAsync(string refreshToken)
     {
         var stored = await db.RefreshTokens.FirstOrDefaultAsync(t => t.Token == refreshToken);
@@ -70,8 +70,8 @@ public class AuthService(IdentityDbContext db, JwtTokenService jwt)
         }
     }
 
-    // Doi mat khau: phai dung mat khau cu. Doi xong thu hoi TAT CA refresh token
-    // (cac may khac dang dang nhap se bi dang xuat), roi cap token moi cho may hien tai.
+    // Change password: the old password must be correct. Afterwards ALL refresh tokens are revoked
+    // (other logged-in devices are logged out), then new tokens are issued for this device.
     public async Task<AuthResponse> ChangePasswordAsync(Guid userId, ChangePasswordRequest req)
     {
         var user = await db.Users.Include(u => u.RefreshTokens).FirstOrDefaultAsync(u => u.Id == userId)
@@ -93,7 +93,7 @@ public class AuthService(IdentityDbContext db, JwtTokenService jwt)
         return await IssueTokensAsync(user);
     }
 
-    // Cap access token + refresh token moi (dung chung cho dang nhap, dang ky, doi/dat lai mat khau)
+    // Issue a new access token + refresh token (shared by login, register, change/reset password)
     public async Task<AuthResponse> IssueTokensAsync(User user)
     {
         var (accessToken, expiresAt) = jwt.CreateAccessToken(user);

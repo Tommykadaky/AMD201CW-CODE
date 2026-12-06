@@ -1,7 +1,7 @@
-// Man Garden (Home)
-// - Dien thoai: 1 cot (mockup "Mobile · Home Dashboard")
-// - Man hinh rong: 2 cot + bieu do 24h + hoat dong gan day (mockup "Web · Dashboard")
-// Thoi tiet (Reminder service), chuoi tuoi cay (Garden service) va chuong thong bao (Notification service) la DU LIEU THAT.
+// Garden screen (Home)
+// - Narrow window: 1 column
+// - Wide screen: 2 columns + 24h chart + recent activity (mockup "Web · Dashboard")
+// Weather (Reminder service), watering streak (Garden service) and the notification bell (Notification service) are REAL DATA.
 // Moisture, 24h chart, pump activity and "Water now" come from the Sensor service (Nguyen Le's part).
 // With no sensor paired, demo values and a simulated pump are shown so the screen can still be demoed.
 import { useEffect, useRef, useState } from "react";
@@ -96,7 +96,7 @@ function todayLabel() {
   return new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 }
 
-// ---------- Cac khoi giao dien dung chung cho ca 2 bo cuc ----------
+// ---------- UI blocks shared by both layouts ----------
 
 function StreakFlame() {
   const v = useRef(new Animated.Value(0)).current;
@@ -154,7 +154,7 @@ function StreakPill({ streak }: { streak: Streak | null }) {
   );
 }
 
-// Chuong thong bao + huy hieu so thu chua doc. Bam de mo man Thong bao
+// Notification bell + unread badge. Tap to open the Notifications screen
 function BellButton() {
   const { t } = useLang();
   const unread = useUnreadCount();
@@ -369,7 +369,7 @@ function PairBanner() {
   );
 }
 
-// ---------- Man hinh ----------
+// ---------- Screen ----------
 
 export default function GardenScreen() {
   const { user, authFetch } = useAuth();
@@ -505,7 +505,7 @@ export default function GardenScreen() {
     return (
       <Screen maxWidth={null}>
         <ScrollView contentContainerStyle={{ paddingHorizontal: 32, paddingTop: 16, paddingBottom: 48, gap: 20, maxWidth: 1344, width: "100%" }}>
-          {/* Dau trang */}
+          {/* Header */}
           <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 16 }}>
             <View style={{ flexGrow: 1, flexBasis: 260, gap: 4 }}>
               <Txt color={colors.muted}>{todayLabel()}</Txt>
@@ -528,7 +528,7 @@ export default function GardenScreen() {
           </View>
 
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 20, alignItems: "flex-start" }}>
-            {/* Cot trai: do am + bieu do */}
+            {/* Left column: moisture + chart */}
             <Card style={{ flexGrow: 2, flexBasis: 560, minWidth: 0, borderRadius: radius.hero, padding: 24, gap: 20 }}>
               <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
                 <Txt size={18} weight="semibold" accessibilityRole="header">{t.liveMoisture}</Txt>
@@ -552,7 +552,7 @@ export default function GardenScreen() {
               {chartView}
             </Card>
 
-            {/* Cot phai */}
+            {/* Right column */}
             <View style={{ flexGrow: 1, flexBasis: 320, minWidth: 0, gap: 20 }}>
               <WeatherCard wide weather={weather} loading={weatherLoading} error={weatherError} />
 
@@ -591,7 +591,7 @@ export default function GardenScreen() {
     );
   }
 
-  // ----- Bo cuc dien thoai -----
+  // ----- Narrow layout -----
   return (
     <Screen>
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 110, gap: 16 }}>

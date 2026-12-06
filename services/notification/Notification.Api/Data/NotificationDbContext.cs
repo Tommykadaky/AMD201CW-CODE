@@ -17,16 +17,16 @@ public class NotificationDbContext(DbContextOptions<NotificationDbContext> optio
             e.Property(n => n.Body).HasMaxLength(NotificationLimits.Body);
             e.Property(n => n.DedupKey).HasMaxLength(NotificationLimits.DedupKey);
 
-            // Lay thong bao moi nhat cua 1 nguoi cho nhanh
+            // Fast lookup of one user's newest notifications
             e.HasIndex(n => new { n.UserId, n.CreatedAt });
 
-            // Chong trung. Postgres cho phep nhieu dong DedupKey = NULL, chi chan khoa that bi lap
+            // De-duplication. Postgres allows many rows with DedupKey = NULL and only blocks repeated real keys
             e.HasIndex(n => n.DedupKey).IsUnique();
         });
     }
 }
 
-// Do dai toi da cua cac cot (dung chung cho DbContext va bo kiem tra tin nhan)
+// Maximum column lengths (shared by the DbContext and the message validator)
 public static class NotificationLimits
 {
     public const int Type = 40;

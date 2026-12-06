@@ -2,8 +2,8 @@ using System.Security.Claims;
 
 namespace Forum.Api.Services;
 
-// Doc thong tin nguoi dang goi API tu token (token do Identity service cap).
-// Forum khong can hoi Identity: chu ky cua token da chung minh token la that.
+// Reads the caller's details from the token (issued by the Identity service).
+// Forum does not need to ask Identity: the token's signature proves it is genuine.
 public static class CurrentUser
 {
     public static Guid? Id(ClaimsPrincipal user)

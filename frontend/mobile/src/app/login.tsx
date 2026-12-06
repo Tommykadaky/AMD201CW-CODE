@@ -24,7 +24,7 @@ export default function LoginScreen() {
     setLoading(true);
     try {
       await login(email.trim(), password);
-      // Dang nhap xong, layout goc tu chuyen sang cac tab
+      // After login the root layout switches to the tabs
     } catch (e) {
       setError((e as Error).message);
     } finally {

@@ -6,10 +6,10 @@ using Notification.Api.Models;
 
 namespace Notification.Api.Services;
 
-// Luu 1 tin nhan RabbitMQ thanh thong bao trong database.
+// Stores one RabbitMQ message as a notification in the database.
 public class NotificationIngestor(NotificationDbContext db)
 {
-    // true = da luu moi, false = bi trung (DedupKey nay da co) nen bo qua
+    // true = saved, false = duplicate (this DedupKey already exists) so skipped
     public async Task<bool> SaveAsync(NotificationRequested msg, CancellationToken ct = default)
     {
         if (msg.DedupKey is not null && await db.Notifications.AnyAsync(n => n.DedupKey == msg.DedupKey, ct))
@@ -32,7 +32,7 @@ public class NotificationIngestor(NotificationDbContext db)
         }
         catch (DbUpdateException) when (msg.DedupKey is not null)
         {
-            // 2 tin cung khoa toi cung luc: tin kia da luu truoc -> coi nhu trung
+            // Two messages with the same key at once: the other one saved first -> treat as duplicate
             db.ChangeTracker.Clear();
             if (await db.Notifications.AnyAsync(n => n.DedupKey == msg.DedupKey, ct)) return false;
             throw;

@@ -2,7 +2,7 @@ using System.Security.Claims;
 
 namespace AiAssistant.Api.Services;
 
-// Doc thong tin nguoi dang goi API tu token (token do Identity service cap).
+// Reads the caller's details from the token (issued by the Identity service).
 public static class CurrentUser
 {
     public static Guid? Id(ClaimsPrincipal user)

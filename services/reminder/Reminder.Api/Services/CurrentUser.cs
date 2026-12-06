@@ -2,8 +2,8 @@ using System.Security.Claims;
 
 namespace Reminder.Api.Services;
 
-// Doc id nguoi dang goi API tu token (token do Identity service cap).
-// Giong cach Forum lam: khong hoi Identity, chu ky token da chung minh token la that.
+// Reads the caller's id from the token (issued by the Identity service).
+// Same as Forum: no call to Identity, the token's signature proves it is genuine.
 public static class CurrentUser
 {
     public static Guid? Id(ClaimsPrincipal user)

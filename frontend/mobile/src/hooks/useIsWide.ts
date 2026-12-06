@@ -1,4 +1,4 @@
-// Man hinh rong (may tinh, tablet ngang) -> dung bo cuc web dashboard
+// Wide screen (computer, landscape tablet) -> use the web dashboard layout
 import { useWindowDimensions } from "react-native";
 
 export const WIDE_BREAKPOINT = 900;

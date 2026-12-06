@@ -1,4 +1,4 @@
-// Goi API cua Garden service (services/garden): chuoi tuoi cay moi ngay
+// Calls to the Garden service (services/garden): the daily watering streak
 import { GARDEN_URL } from "./config";
 import type { AuthFetch } from "./http";
 
@@ -11,11 +11,11 @@ export interface Streak {
   current: number;
   longest: number;
   wateredToday: boolean;
-  atRisk: boolean;              // co chuoi nhung hom nay chua tuoi
+  atRisk: boolean;              // has a streak but not watered today
   totalDays: number;
   lastWateredDate: string | null;
   lastWateredAtUtc: string | null;
-  week: StreakDay[];            // 7 ngay, ngay cuoi cung la hom nay
+  week: StreakDay[];            // 7 days, the last one is today
 }
 
 export interface WateringResult {

@@ -1,16 +1,16 @@
 namespace Garden.Api.DTOs;
 
-// 1 cham trong hang 7 ngay (kieu Duolingo): ngay nao da tuoi thi Watered = true
+// One dot in the 7-day row (Duolingo style): Watered = true on days with watering
 public record StreakDayDto(string Date, bool Watered);
 
-// Du lieu chuoi tuoi cay tra ve cho app
-//   Current         so ngay lien tiep dang giu (neu hom nay chua tuoi nhung hom qua co tuoi thi chuoi van con)
-//   Longest         chuoi dai nhat tung dat
-//   WateredToday    hom nay da tuoi chua
-//   AtRisk          chuoi dang co nhung hom nay chua tuoi -> het ngay se mat chuoi
-//   TotalDays       tong so ngay da tuoi
-//   LastWateredDate ngay tuoi gan nhat (yyyy-MM-dd) hoac null
-//   Week            7 ngay gan nhat, ngay cuoi cung la hom nay
+// Watering streak data sent to the app
+//   Current         days in a row so far (if not watered today but watered yesterday, the streak still holds)
+//   Longest         longest streak ever
+//   WateredToday    whether watered today
+//   AtRisk          streak exists but not watered today -> it is lost at midnight
+//   TotalDays       total days watered
+//   LastWateredDate last watering day (yyyy-MM-dd) or null
+//   Week            last 7 days, the last one is today
 public record StreakDto(
     int Current,
     int Longest,
@@ -21,9 +21,9 @@ public record StreakDto(
     DateTime? LastWateredAtUtc,
     List<StreakDayDto> Week);
 
-// Ket qua sau khi bam "Tuoi cay"
-//   FirstTimeToday    lan tuoi dau tien trong ngay (ngay moi vao chuoi)
-//   MilestoneReached  vua dat moc (3, 7, 14, 30... ngay) -> da gui thong bao qua RabbitMQ
+// Result after tapping "Water now"
+//   FirstTimeToday    first watering of the day (a new day joins the streak)
+//   MilestoneReached  just reached a milestone (3, 7, 14, 30... days) -> notification sent through RabbitMQ
 public record WateringResultDto(StreakDto Streak, bool FirstTimeToday, bool MilestoneReached);
 
 // App doc loi tu truong "message" (giong Identity va Forum)

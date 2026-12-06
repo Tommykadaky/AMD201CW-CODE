@@ -5,7 +5,7 @@ using AiAssistant.Api.DTOs;
 
 namespace AiAssistant.Api.Services;
 
-// Loi khi goi nha cung cap AI. Message la cau tieng Anh an toan de hien thang cho nguoi dung.
+// Error while calling the AI provider. Message is a safe English sentence that can be shown to the user.
 public class ChatProviderException(string message, int statusCode) : Exception(message)
 {
     public int StatusCode { get; } = statusCode;
@@ -18,14 +18,14 @@ public interface IChatClient
 
 public class AnthropicSettings
 {
-    public string ApiKey { get; set; } = "";                    // dat bang dotnet user-secrets, KHONG de trong code
+    public string ApiKey { get; set; } = "";                    // set with dotnet user-secrets, NEVER in code
     public string Model { get; set; } = "claude-sonnet-5-5";
     public int MaxTokens { get; set; } = 700;
     public string BaseUrl { get; set; } = "https://api.anthropic.com/";
 }
 
-// Goi Messages API cua Anthropic bang HttpClient thuong (khong can them package).
-// Tai lieu: https://docs.claude.com/en/api/messages
+// Calls Anthropic's Messages API with a plain HttpClient (no extra package).
+// Docs: https://docs.claude.com/en/api/messages
 public class AnthropicChatClient(HttpClient http, AnthropicSettings settings, ILogger<AnthropicChatClient> logger) : IChatClient
 {
     public async Task<string> CompleteAsync(string systemPrompt, IReadOnlyList<ChatMessageDto> messages, CancellationToken ct)
@@ -55,7 +55,7 @@ public class AnthropicChatClient(HttpClient http, AnthropicSettings settings, IL
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested)
         {
-            logger.LogWarning("Khong goi duoc AI: {Message}", ex.Message);
+            logger.LogWarning("Could not call the AI: {Message}", ex.Message);
             throw new ChatProviderException("Can't reach the AI service right now. Please try again.", 502);
         }
 
@@ -78,7 +78,7 @@ public class AnthropicChatClient(HttpClient http, AnthropicSettings settings, IL
         }
     }
 
-    // Lay phan chu trong cau tra loi: { "content": [ { "type": "text", "text": "..." } ] }
+    // Take the text out of the reply: { "content": [ { "type": "text", "text": "..." } ] }
     public static string ParseReply(string json)
     {
         try

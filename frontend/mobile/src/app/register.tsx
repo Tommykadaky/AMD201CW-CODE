@@ -18,7 +18,7 @@ export default function RegisterScreen() {
   const [loading, setLoading] = useState(false);
 
   async function submit() {
-    // Kiem tra truoc o app cho nhanh; server van kiem tra lai (khong tin app)
+    // Quick check in the app first; the server checks again (it never trusts the app)
     if (name.trim().length < 2) return setError(t.errName);
     if (!email.includes("@")) return setError(t.errEmail);
     if (password.length < 8) return setError(t.errPasswordLength);

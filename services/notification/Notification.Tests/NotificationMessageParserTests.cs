@@ -5,7 +5,7 @@ using Notification.Api.Messaging;
 
 namespace Notification.Tests;
 
-// Test viec doc va kiem tra tin nhan RabbitMQ (khong can RabbitMQ hay database)
+// Tests reading and validating RabbitMQ messages (no RabbitMQ or database needed)
 public class NotificationMessageParserTests
 {
     private static byte[] Bytes(string json) => Encoding.UTF8.GetBytes(json);
@@ -47,9 +47,9 @@ public class NotificationMessageParserTests
     [Theory]
     [InlineData("not json")]
     [InlineData("null")]
-    [InlineData("{}")]                                                                                        // thieu userId
-    [InlineData("""{ "userId": "11111111-1111-1111-1111-111111111111", "title": "x" }""")]                    // thieu type
-    [InlineData("""{ "userId": "11111111-1111-1111-1111-111111111111", "type": "pump" }""")]                  // thieu title
+    [InlineData("{}")]                                                                                        // missing userId
+    [InlineData("""{ "userId": "11111111-1111-1111-1111-111111111111", "title": "x" }""")]                    // missing type
+    [InlineData("""{ "userId": "11111111-1111-1111-1111-111111111111", "type": "pump" }""")]                  // missing title
     [InlineData("""{ "userId": "11111111-1111-1111-1111-111111111111", "type": "pump", "title": "  " }""")]   // title toan dau cach
     public void TryParse_RejectsBadMessages(string json)
     {

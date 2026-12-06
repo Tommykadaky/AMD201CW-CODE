@@ -3,7 +3,7 @@ using AiAssistant.Api.Services;
 
 namespace AiAssistant.Tests;
 
-// Test quy tac kiem tra yeu cau chat va doc cau tra loi cua AI (khong can mang, khong can API key)
+// Tests the chat request rules and reading the AI's reply (no network, no API key)
 public class ChatRulesTests
 {
     private static ChatMessageDto U(string text) => new("user", text);
@@ -70,8 +70,8 @@ public class ChatRulesTests
     public void Trim_KeepsLatestMessages_AndStartsWithUser()
     {
         var list = new List<ChatMessageDto>();
-        for (var i = 0; i < 15; i++) { list.Add(U($"q{i}")); list.Add(A($"a{i}")); }   // 30 tin, tin cuoi la assistant
-        list.Add(U("last"));                                                           // 31 tin
+        for (var i = 0; i < 15; i++) { list.Add(U($"q{i}")); list.Add(A($"a{i}")); }   // 30 messages, the last one from the assistant
+        list.Add(U("last"));                                                           // 31 messages
 
         var trimmed = ChatRules.Trim(list);
 
@@ -134,7 +134,7 @@ public class ChatRulesTests
     }
 }
 
-// Test phan Gemini (khong can mang, khong can API key)
+// Gemini tests (no network, no API key)
 public class GeminiChatClientTests
 {
     [Fact]

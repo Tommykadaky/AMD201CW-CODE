@@ -1,4 +1,4 @@
-// Man Dang bai moi (Community -> Create post)
+// New post screen (Community -> Create post)
 import { useState } from "react";
 import { Pressable, TextInput, View } from "react-native";
 import { goBack, SubScreen } from "../components/SubScreen";
@@ -24,7 +24,7 @@ export default function NewPostScreen() {
     setPosting(true);
     try {
       await forumApi(authFetch).create(content.trim());
-      // Quay ve Community; Community tu tai lai danh sach khi hien len (useFocusEffect)
+      // Back to Community, which reloads the list when it is shown (useFocusEffect)
       goBack();
     } catch (e) {
       setError((e as Error).message);

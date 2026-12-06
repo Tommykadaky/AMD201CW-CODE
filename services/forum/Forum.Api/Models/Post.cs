@@ -1,14 +1,14 @@
 namespace Forum.Api.Models;
 
-// Mot bai dang trong cong dong
+// A post in the community
 public class Post
 {
     public Guid Id { get; set; } = Guid.NewGuid();
 
-    // Thong tin tac gia lay tu token luc dang bai (Forum khong doc database cua Identity)
+    // Author details come from the token when posting (Forum does not read Identity's database)
     public Guid AuthorId { get; set; }
     public string AuthorName { get; set; } = "";
-    public string AuthorRole { get; set; } = "User";   // "Expert" -> hien huy hieu Verified Expert
+    public string AuthorRole { get; set; } = "User";   // "Expert" -> show the Verified Expert badge
 
     public string Content { get; set; } = "";
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
@@ -16,7 +16,7 @@ public class Post
     public List<PostLike> Likes { get; set; } = [];
 }
 
-// Mot luot "tim" cua 1 nguoi cho 1 bai. Moi nguoi chi tim 1 bai 1 lan (khoa chinh gom 2 cot)
+// One user's like on one post. A user can like a post only once (two-column primary key)
 public class PostLike
 {
     public Guid PostId { get; set; }
@@ -25,7 +25,7 @@ public class PostLike
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
-// Nguoi A (Follower) theo doi nguoi B (Followee)
+// User A (Follower) follows user B (Followee)
 public class Follow
 {
     public Guid FollowerId { get; set; }

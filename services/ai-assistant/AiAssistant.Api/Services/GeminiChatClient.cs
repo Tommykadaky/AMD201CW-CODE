@@ -8,16 +8,16 @@ namespace AiAssistant.Api.Services;
 
 public class GeminiSettings
 {
-    public string ApiKey { get; set; } = "";                    // dat bang dotnet user-secrets, KHONG de trong code
-    public string Model { get; set; } = "gemini-3.6-flash";     // doi trong appsettings neu Google ngung model nay
-    public int MaxTokens { get; set; } = 2048;                  // gom ca token "suy nghi" cua model, nen de rong
-    public string ThinkingLevel { get; set; } = "";             // de trong = mac dinh cua model; "minimal" hoac "low" = tra loi nhanh hon (chi cho model Gemini 3)
+    public string ApiKey { get; set; } = "";                    // set with dotnet user-secrets, NEVER in code
+    public string Model { get; set; } = "gemini-3.6-flash";     // change it in appsettings if Google retires this model
+    public int MaxTokens { get; set; } = 2048;                  // includes the model's "thinking" tokens, so keep it generous
+    public string ThinkingLevel { get; set; } = "";             // empty = the model's default; "minimal" or "low" = faster answers (Gemini 3 models only)
     public string BaseUrl { get; set; } = "https://generativelanguage.googleapis.com/";
 }
 
-// Goi Gemini API (Google AI Studio, co goi mien phi) bang HttpClient thuong.
-// Tai lieu: https://ai.google.dev/api/generate-content
-// Cung giao dien IChatClient voi AnthropicChatClient nen doi nha cung cap chi can sua cau hinh Ai:Provider.
+// Calls the Gemini API (Google AI Studio, has a free tier) with a plain HttpClient.
+// Docs: https://ai.google.dev/api/generate-content
+// Same IChatClient interface as AnthropicChatClient, so switching providers only needs the Ai:Provider setting.
 public class GeminiChatClient(HttpClient http, GeminiSettings settings, ILogger<GeminiChatClient> logger) : IChatClient
 {
     public async Task<string> CompleteAsync(string systemPrompt, IReadOnlyList<ChatMessageDto> messages, CancellationToken ct)
@@ -38,7 +38,7 @@ public class GeminiChatClient(HttpClient http, GeminiSettings settings, ILogger<
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested)
         {
-            logger.LogWarning("Khong goi duoc Gemini: {Message}", ex.Message);
+            logger.LogWarning("Could not call Gemini: {Message}", ex.Message);
             throw new ChatProviderException("Can't reach the AI service right now. Please try again.", 502);
         }
 
@@ -50,7 +50,7 @@ public class GeminiChatClient(HttpClient http, GeminiSettings settings, ILogger<
                 logger.LogWarning("Gemini tra loi loi {Status}: {Body}", (int)response.StatusCode, Truncate(body, 400));
                 var message = response.StatusCode switch
                 {
-                    // Gemini bao key sai bang 400 (API_KEY_INVALID) hoac 403
+                    // Gemini reports a bad key with 400 (API_KEY_INVALID) or 403
                     HttpStatusCode.BadRequest when body.Contains("API_KEY_INVALID") => "The AI service rejected our API key.",
                     HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden => "The AI service rejected our API key.",
                     HttpStatusCode.NotFound => $"The AI model '{settings.Model}' wasn't found. Check Gemini:Model in appsettings.",
@@ -64,7 +64,7 @@ public class GeminiChatClient(HttpClient http, GeminiSettings settings, ILogger<
         }
     }
 
-    // Gemini dung role "user" va "model" (khong phai "assistant"), noi dung nam trong parts[].text
+    // Gemini uses the roles "user" and "model" (not "assistant"); the text is in parts[].text
     public static string BuildPayload(string systemPrompt, IReadOnlyList<ChatMessageDto> messages, int maxTokens, string? thinkingLevel = null)
     {
         var contents = new JsonArray();
@@ -90,7 +90,7 @@ public class GeminiChatClient(HttpClient http, GeminiSettings settings, ILogger<
         return payload.ToJsonString();
     }
 
-    // Lay chu trong cau tra loi: { "candidates": [ { "content": { "parts": [ { "text": "..." } ] } } ] }
+    // Take the text out of the reply: { "candidates": [ { "content": { "parts": [ { "text": "..." } ] } } ] }
     public static string ParseReply(string json)
     {
         try
@@ -100,7 +100,7 @@ public class GeminiChatClient(HttpClient http, GeminiSettings settings, ILogger<
 
             if (!root.TryGetProperty("candidates", out var candidates) || candidates.GetArrayLength() == 0)
             {
-                // Cau hoi bi chan boi bo loc an toan cua Google
+                // The question was blocked by Google's safety filter
                 if (root.TryGetProperty("promptFeedback", out var fb) && fb.TryGetProperty("blockReason", out _))
                     throw new ChatProviderException("The AI can't answer that question. Try asking something about your plants.", 502);
                 throw new ChatProviderException("The AI returned an empty answer. Please try again.", 502);

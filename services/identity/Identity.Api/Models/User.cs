@@ -16,7 +16,7 @@ public class User
     public string Email { get; set; } = "";
     public string DisplayName { get; set; } = "";
 
-    // Chi luu ban da bam bang BCrypt, khong bao gio luu mat khau goc
+    // Only the BCrypt hash is stored, never the plain password
     public string PasswordHash { get; set; } = "";
 
     public string Role { get; set; } = Roles.User;

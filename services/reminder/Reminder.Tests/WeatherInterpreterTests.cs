@@ -3,10 +3,10 @@ using Reminder.Api.Services;
 
 namespace Reminder.Tests;
 
-// Test phan doc du lieu thoi tiet (khong can Internet). Chay: dotnet test
+// Tests reading the weather data (no Internet needed). Run: dotnet test
 public class WeatherInterpreterTests
 {
-    // Mau JSON rut gon theo dung dinh dang Open-Meteo tra ve
+    // Shortened JSON sample in the exact format Open-Meteo returns
     private const string SampleJson = """
     {
       "latitude": 10.8, "longitude": 106.6,
@@ -61,8 +61,8 @@ public class WeatherInterpreterTests
     {
         var r = WeatherInterpreter.Parse(SampleJson, "x", 0, 0, 35, Now);
 
-        Assert.False(r.Heatwave.Today);       // hom nay toi da 34.1 < 35
-        Assert.True(r.Heatwave.Tomorrow);     // ngay mai 36.0 >= 35
+        Assert.False(r.Heatwave.Today);       // today's max 34.1 < 35
+        Assert.True(r.Heatwave.Tomorrow);     // tomorrow 36.0 >= 35
         Assert.Equal(36.0, r.Heatwave.TomorrowMaxC);
         Assert.Equal(35, r.Heatwave.ThresholdC);
     }

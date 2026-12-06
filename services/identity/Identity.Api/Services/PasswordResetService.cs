@@ -6,9 +6,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Identity.Api.Services;
 
-// Quen mat khau:
-// 1. RequestAsync: nguoi dung nhap email -> tao ma 6 so, gui qua email
-// 2. ResetAsync: nguoi dung nhap email + ma + mat khau moi -> doi mat khau, dang nhap luon
+// Forgot password:
+// 1. RequestAsync: the user enters an email -> create a 6-digit code and email it
+// 2. ResetAsync: the user enters email + code + new password -> change the password and log in
 public class PasswordResetService(
     IdentityDbContext db,
     AuthService auth,
@@ -25,8 +25,8 @@ public class PasswordResetService(
         var emailAddress = rawEmail.Trim().ToLowerInvariant();
         var user = await db.Users.FirstOrDefaultAsync(u => u.Email == emailAddress);
 
-        // Email khong ton tai: van im lang tra ve thanh cong,
-        // de nguoi la khong dung chuc nang nay de do xem email nao da dang ky
+        // Unknown email: still quietly report success,
+        // so strangers cannot use this to find out which emails are registered
         if (user is null) return;
 
         var now = DateTime.UtcNow;
@@ -34,10 +34,10 @@ public class PasswordResetService(
             .Where(c => c.UserId == user.Id && c.UsedAt == null && c.ExpiresAt > now)
             .ToListAsync();
 
-        // Chong spam: 60 giay moi duoc xin ma moi 1 lan
+        // Anti-spam: at most one new code every 60 seconds
         if (active.Any(c => now - c.CreatedAt < ResendCooldown)) return;
 
-        // Ma cu bi huy, chi ma moi nhat co hieu luc
+        // Older codes are cancelled; only the newest one works
         foreach (var old in active) old.UsedAt = now;
 
         var code = RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6");
@@ -62,8 +62,8 @@ public class PasswordResetService(
         }
         catch (Exception ex)
         {
-            // Gui email loi (sai cau hinh Smtp...): ghi log, khong bao cho nguoi dung biet chi tiet
-            logger.LogError(ex, "Khong gui duoc email dat lai mat khau toi {Email}", user.Email);
+            // Sending failed (wrong Smtp settings...): log it, do not show details to the user
+            logger.LogError(ex, "Could not send the password reset email to {Email}", user.Email);
         }
     }
 
@@ -83,7 +83,7 @@ public class PasswordResetService(
         if (!BCrypt.Net.BCrypt.Verify(req.Code.Trim(), reset.CodeHash))
         {
             reset.FailedAttempts++;
-            // Sai qua 5 lan -> huy ma, phai xin ma moi (chong do mo 000000-999999)
+            // More than 5 wrong tries -> cancel the code, a new one is needed (stops guessing 000000-999999)
             if (reset.FailedAttempts >= MaxAttempts)
             {
                 reset.UsedAt = now;
@@ -97,7 +97,7 @@ public class PasswordResetService(
         user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(req.NewPassword);
         reset.UsedAt = now;
 
-        // Dang xuat moi thiet bi dang dung mat khau cu
+        // Log out every device that used the old password
         foreach (var token in user.RefreshTokens.Where(t => t.RevokedAt == null))
             token.RevokedAt = now;
 

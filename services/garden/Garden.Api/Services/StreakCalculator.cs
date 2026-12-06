@@ -1,7 +1,7 @@
 namespace Garden.Api.Services;
 
-// Tinh chuoi tuoi cay tu danh sach cac ngay da tuoi.
-// Ham thuan (khong dung database, khong dung gio he thong) nen viet unit test duoc.
+// Works out the watering streak from the list of watering days.
+// Pure functions (no database, no system clock) so they can be unit tested.
 public record StreakSummary(
     int Current,
     int Longest,
@@ -12,24 +12,24 @@ public record StreakSummary(
 
 public static class StreakCalculator
 {
-    // Cac moc se gui thong bao chuc mung
+    // Milestones that send a congratulation notification
     private static readonly int[] Milestones = [3, 7, 14, 30, 60, 100, 200, 365];
 
     public static bool IsMilestone(int streakDays) => Array.IndexOf(Milestones, streakDays) >= 0;
 
-    // "Hom nay" theo gio dia phuong = gio UTC cong them utcOffsetHours (Viet Nam = 7)
+    // "Today" in local time = UTC plus utcOffsetHours (Vietnam = 7)
     public static DateOnly TodayAt(DateTime utcNow, int utcOffsetHours) =>
         DateOnly.FromDateTime(utcNow.AddHours(utcOffsetHours));
 
     public static StreakSummary Compute(IEnumerable<DateOnly> wateredDays, DateOnly today)
     {
-        // Bo ngay trung va ngay trong tuong lai (may chinh sai gio)
+        // Drop duplicate days and future days (wrong clock)
         var days = wateredDays.Where(d => d <= today).Distinct().OrderBy(d => d).ToList();
         var set = days.ToHashSet();
         var wateredToday = set.Contains(today);
 
-        // Chuoi hien tai: dem lui tu hom nay (neu hom nay da tuoi) hoac tu hom qua.
-        // Chua tuoi hom nay thi chuoi VAN CON cho den het ngay, giong Duolingo.
+        // Current streak: count back from today (if watered today) or from yesterday.
+        // Not watered today: the streak STILL holds until the day ends, like Duolingo.
         var cursor = wateredToday ? today : today.AddDays(-1);
         var current = 0;
         while (set.Contains(cursor))
@@ -38,7 +38,7 @@ public static class StreakCalculator
             cursor = cursor.AddDays(-1);
         }
 
-        // Chuoi dai nhat: duyet cac ngay theo thu tu, ngay nao noi tiep ngay truoc thi cong don
+        // Longest streak: walk the days in order and keep adding while each day follows the previous one
         var longest = 0;
         var run = 0;
         DateOnly? previous = null;

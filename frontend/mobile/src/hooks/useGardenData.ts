@@ -1,5 +1,5 @@
-// Cac hook tai du lieu that cho man Garden: thoi tiet (Reminder), chuoi tuoi cay (Garden), so thong bao chua doc (Notification).
-// Moi hook tu bat loi: that bai thi tra ve error, man hinh van chay binh thuong (khong lam sap app).
+// Hooks that load real data for the Garden screen: weather (Reminder), watering streak (Garden), unread count (Notification).
+// Each hook catches its own errors: on failure it returns an error and the screen keeps working.
 import { useCallback, useState } from "react";
 import { useFocusEffect } from "expo-router";
 import { useAuth } from "../auth/AuthContext";
@@ -24,7 +24,7 @@ export function useWeather() {
     }
   }, [authFetch]);
 
-  // Moi lan quay lai man Garden thi tai lai (server cache 10 phut nen khong ton them)
+  // Reload every time Garden is shown again (the server caches for 10 minutes, so this costs nothing)
   useFocusEffect(
     useCallback(() => {
       load();
@@ -54,7 +54,7 @@ export function useStreak() {
     }, [load]),
   );
 
-  // Goi sau khi tuoi cay xong. Tra ve null neu loi (khong nem loi ra ngoai)
+  // Call after watering. Returns null on error (never throws)
   const recordWatering = useCallback(async (): Promise<WateringResult | null> => {
     try {
       const result = await gardenApi(authFetch).recordWatering();

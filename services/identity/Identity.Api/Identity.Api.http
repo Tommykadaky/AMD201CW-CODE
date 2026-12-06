@@ -1,7 +1,7 @@
-### Test API bang extension REST Client trong VS Code (bam "Send Request" tren tung request)
+### Test the API with the REST Client extension in VS Code (click "Send Request" above each request)
 @host = http://localhost:5101
 
-### 1. Dang ky User moi
+### 1. Register a new user
 POST {{host}}/api/auth/register
 Content-Type: application/json
 
@@ -11,7 +11,7 @@ Content-Type: application/json
   "password": "12345678"
 }
 
-### 2. Dang nhap User
+### 2. Log in as User
 # @name userLogin
 POST {{host}}/api/auth/login
 Content-Type: application/json
@@ -21,11 +21,11 @@ Content-Type: application/json
   "password": "12345678"
 }
 
-### 3. Xem thong tin minh (dung token tu buoc 2)
+### 3. Who am I (uses the token from step 2)
 GET {{host}}/api/auth/me
 Authorization: Bearer {{userLogin.response.body.accessToken}}
 
-### 4. User thuong goi API Admin -> phai bi 403 Forbidden
+### 4. Normal user calls an Admin API -> must get 403 Forbidden
 GET {{host}}/api/admin/users
 Authorization: Bearer {{userLogin.response.body.accessToken}}
 
@@ -37,7 +37,7 @@ Content-Type: application/json
   "refreshToken": "{{userLogin.response.body.refreshToken}}"
 }
 
-### 6. Dung lai refresh token da dang xuat -> phai bi 401
+### 6. Reuse a refresh token after logout -> must get 401
 POST {{host}}/api/auth/refresh
 Content-Type: application/json
 
@@ -45,7 +45,7 @@ Content-Type: application/json
   "refreshToken": "{{userLogin.response.body.refreshToken}}"
 }
 
-### 7. Dang nhap Admin
+### 7. Log in as Admin
 # @name adminLogin
 POST {{host}}/api/auth/login
 Content-Type: application/json
@@ -67,10 +67,10 @@ Content-Type: application/json
   "refreshToken": "{{adminLogin.response.body.refreshToken}}"
 }
 
-### ===== QUEN MAT KHAU =====
+### ===== FORGOT PASSWORD =====
 
-### 10. Xin ma dat lai mat khau -> 200
-### Chua cau hinh Smtp: ma 6 so in ra o terminal dang chay Identity (dong "===== EMAIL")
+### 10. Request a password reset code -> 200
+### Without Smtp settings the 6-digit code is printed in the terminal running Identity (line "===== EMAIL")
 POST {{host}}/api/auth/forgot-password
 Content-Type: application/json
 
@@ -78,7 +78,7 @@ Content-Type: application/json
   "email": "champ@test.com"
 }
 
-### 11. Email khong ton tai -> van 200 voi cung mot cau (khong lo email nao da dang ky)
+### 11. Unknown email -> still 200 with the same answer (does not reveal which emails are registered)
 POST {{host}}/api/auth/forgot-password
 Content-Type: application/json
 
@@ -86,7 +86,7 @@ Content-Type: application/json
   "email": "khongtontai@test.com"
 }
 
-### 12. Dat lai mat khau: thay 123456 bang ma vua in o terminal -> 200 + token moi
+### 12. Reset the password: replace 123456 with the code from the terminal -> 200 + new tokens
 POST {{host}}/api/auth/reset-password
 Content-Type: application/json
 

@@ -1,4 +1,4 @@
-// Vong do am + chau cay co mat cuoi/buon, giong mockup Home
+// Moisture ring + plant pot with a happy/sad face, as in the Home mockup
 import Svg, { Circle, G, Path, Rect } from "react-native-svg";
 import { View } from "react-native";
 import { colors } from "../theme";

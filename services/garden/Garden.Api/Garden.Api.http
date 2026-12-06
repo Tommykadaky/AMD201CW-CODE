@@ -1,12 +1,12 @@
-### Test Garden service (chuoi tuoi cay) bang extension REST Client trong VS Code
-### Can chay: Docker, Identity (5101), Garden (5103). Muon thay thong bao: chay them Notification (5105)
+### Test the Garden service (watering streak) with the REST Client extension in VS Code
+### Needs: Docker, Identity (5101), Garden (5103). To see notifications also run Notification (5105)
 @host = http://localhost:5103
 @identity = http://localhost:5101
 
-### 1. Service con song khong -> 200 {"status":"ok"}
+### 1. Is the service alive -> 200 {"status":"ok"}
 GET {{host}}/health
 
-### 2. Dang nhap lay token
+### 2. Log in to get a token
 # @name login
 POST {{identity}}/api/auth/login
 Content-Type: application/json
@@ -16,23 +16,23 @@ Content-Type: application/json
   "password": "12345678"
 }
 
-### 3. Xem chuoi hien tai -> 200. Nguoi moi: current = 0, wateredToday = false
+### 3. Current streak -> 200. New user: current = 0, wateredToday = false
 GET {{host}}/api/garden/streak
 Authorization: Bearer {{login.response.body.accessToken}}
 
-### 4. Ghi nhan tuoi cay hom nay -> 200, firstTimeToday = true, streak.current = 1
+### 4. Record watering today -> 200, firstTimeToday = true, streak.current = 1
 POST {{host}}/api/garden/watering
 Authorization: Bearer {{login.response.body.accessToken}}
 
-### 5. Tuoi lan 2 trong ngay -> 200, firstTimeToday = false, streak.current van = 1 (khong tang)
+### 5. Second watering today -> 200, firstTimeToday = false, streak.current still 1 (no increase)
 POST {{host}}/api/garden/watering
 Authorization: Bearer {{login.response.body.accessToken}}
 
-### 6. Xem lai chuoi -> wateredToday = true, week co ngay cuoi la true
+### 6. Streak again -> wateredToday = true, the last day of week is true
 GET {{host}}/api/garden/streak
 Authorization: Bearer {{login.response.body.accessToken}}
 
-### 7. Khong gui token -> 401 (bao mat)
+### 7. No token -> 401 (security)
 GET {{host}}/api/garden/streak
 
 ### 8. Token sai -> 401

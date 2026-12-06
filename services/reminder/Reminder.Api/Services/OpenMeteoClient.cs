@@ -2,18 +2,18 @@ using System.Globalization;
 
 namespace Reminder.Api.Services;
 
-// Goi Open-Meteo (mien phi, khong can API key): https://open-meteo.com
-// HttpClient duoc cau hinh (dia chi goc, thoi gian cho toi da) trong Program.cs.
+// Calls Open-Meteo (free, no API key needed): https://open-meteo.com
+// The HttpClient (base address, timeout) is configured in Program.cs.
 public class OpenMeteoClient(HttpClient http)
 {
-    // Tra ve JSON tho. WeatherInterpreter.Parse se doc JSON nay.
+    // Returns the raw JSON. WeatherInterpreter.Parse reads it.
     public async Task<string> GetForecastJsonAsync(double latitude, double longitude, CancellationToken ct)
     {
         var lat = latitude.ToString("0.####", CultureInfo.InvariantCulture);
         var lon = longitude.ToString("0.####", CultureInfo.InvariantCulture);
 
-        // current: thoi tiet luc nay | daily: du bao theo ngay | timezone=auto: ngay tinh theo gio tai dia diem do
-        // Don vi mac dinh cua Open-Meteo: do C, km/h
+        // current: weather now | daily: daily forecast | timezone=auto: days follow the local time of that place
+        // Open-Meteo default units: degrees C, km/h
         var url =
             $"v1/forecast?latitude={lat}&longitude={lon}" +
             "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m" +

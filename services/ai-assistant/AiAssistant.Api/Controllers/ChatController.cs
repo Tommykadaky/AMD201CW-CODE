@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.RateLimiting;
 
 namespace AiAssistant.Api.Controllers;
 
-// Can dang nhap (gui kem token). Gioi han so cau hoi de tranh ton tien API (xem Program.cs: policy "chat").
+// Needs a logged-in user (send the token). Questions are rate limited to keep API costs down (see Program.cs: policy "chat").
 [ApiController]
 [Route("api/ai")]
 [Authorize]

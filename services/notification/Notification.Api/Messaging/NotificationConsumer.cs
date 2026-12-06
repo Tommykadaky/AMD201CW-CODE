@@ -5,8 +5,8 @@ using RabbitMQ.Client.Events;
 
 namespace Notification.Api.Messaging;
 
-// Chay nen cung voi service: nghe queue "notification.requests" cua RabbitMQ,
-// moi tin nhan nhan duoc thi luu thanh 1 thong bao trong notification_db.
+// Runs in the background with the service: listens to the RabbitMQ queue "notification.requests"
+// and stores each message as one notification in notification_db.
 public sealed class NotificationConsumer(
     IServiceScopeFactory scopeFactory,
     RabbitMqSettings settings,
@@ -14,12 +14,12 @@ public sealed class NotificationConsumer(
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        // RabbitMQ chua bat (hoac chua san sang) thi thu lai moi 5 giay, khong lam sap service.
+        // If RabbitMQ is down (or not ready yet), retry every 5 seconds without crashing the service.
         while (!stoppingToken.IsCancellationRequested)
         {
             try
             {
-                await ConsumeAsync(stoppingToken);   // chay mai cho den khi tat service
+                await ConsumeAsync(stoppingToken);   // runs until the service stops
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
@@ -27,7 +27,7 @@ public sealed class NotificationConsumer(
             }
             catch (Exception ex)
             {
-                logger.LogWarning("Chua noi duoc RabbitMQ ({Message}). Thu lai sau 5 giay.", ex.Message);
+                logger.LogWarning("Could not connect to RabbitMQ ({Message}). Retrying in 5 seconds.", ex.Message);
             }
 
             try
@@ -54,7 +54,7 @@ public sealed class NotificationConsumer(
         await using var connection = await factory.CreateConnectionAsync(cancellationToken: ct);
         await using var channel = await connection.CreateChannelAsync(cancellationToken: ct);
 
-        // Khai bao exchange + queue + noi chung voi nhau. Khai bao lai nhieu lan van an toan.
+        // Declare the exchange + queue and bind them. Declaring again is safe.
         await channel.ExchangeDeclareAsync(
             exchange: MessagingNames.Exchange, type: ExchangeType.Topic, durable: true, autoDelete: false,
             cancellationToken: ct);
@@ -65,28 +65,28 @@ public sealed class NotificationConsumer(
             queue: MessagingNames.NotificationQueue, exchange: MessagingNames.Exchange,
             routingKey: MessagingNames.NotificationBinding, arguments: null, cancellationToken: ct);
 
-        // Nhan toi da 10 tin chua xac nhan cung luc
+        // At most 10 unacknowledged messages at a time
         await channel.BasicQosAsync(prefetchSize: 0, prefetchCount: 10, global: false, cancellationToken: ct);
 
         var consumer = new AsyncEventingBasicConsumer(channel);
         consumer.ReceivedAsync += async (_, ea) => await HandleAsync(channel, ea, ct);
 
-        // autoAck = false: chi xac nhan (Ack) sau khi luu database xong, mat dien giua chung thi tin khong mat
+        // autoAck = false: acknowledge only after saving to the database, so a crash halfway loses nothing
         await channel.BasicConsumeAsync(
             queue: MessagingNames.NotificationQueue, autoAck: false, consumer: consumer, cancellationToken: ct);
 
         logger.LogInformation("Dang lang nghe RabbitMQ queue {Queue}", MessagingNames.NotificationQueue);
 
-        // Giu ket noi mo cho den khi service tat (khi do Delay nem OperationCanceledException)
+        // Keep the connection open until the service stops (Delay then throws OperationCanceledException)
         await Task.Delay(Timeout.Infinite, ct);
     }
 
     private async Task HandleAsync(IChannel channel, BasicDeliverEventArgs ea, CancellationToken ct)
     {
-        // Tin hong (sai JSON, thieu truong): bo han, gui lai cung vo ich
+        // Broken message (bad JSON, missing fields): drop it, retrying would not help
         if (!NotificationMessageParser.TryParse(ea.Body.Span, out var message, out var error) || message is null)
         {
-            logger.LogWarning("Bo tin nhan khong hop le: {Error}", error);
+            logger.LogWarning("Dropped an invalid message: {Error}", error);
             await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: false, cancellationToken: ct);
             return;
         }
@@ -98,15 +98,15 @@ public sealed class NotificationConsumer(
             var saved = await ingestor.SaveAsync(message, ct);
 
             logger.LogInformation(
-                saved ? "Da luu thong bao {Type} cho user {UserId}" : "Bo qua thong bao trung {Type} cho user {UserId}",
+                saved ? "Saved a {Type} notification for user {UserId}" : "Skipped a duplicate {Type} notification for user {UserId}",
                 message.Type, message.UserId);
 
             await channel.BasicAckAsync(ea.DeliveryTag, multiple: false, cancellationToken: ct);
         }
         catch (Exception ex)
         {
-            // Loi tam thoi (vd database chua san sang): doi 2 giay roi tra tin ve hang doi de thu lai
-            logger.LogError(ex, "Luu thong bao that bai, se thu lai.");
+            // Temporary error (e.g. database not ready): wait 2 seconds and put the message back in the queue
+            logger.LogError(ex, "Saving the notification failed, will retry.");
             try
             {
                 await Task.Delay(TimeSpan.FromSeconds(2), ct);
@@ -114,7 +114,7 @@ public sealed class NotificationConsumer(
             }
             catch (Exception)
             {
-                // Dang tat service hoac mat ket noi: RabbitMQ tu giao lai tin nay sau
+                // Service stopping or connection lost: RabbitMQ will deliver this message again later
             }
         }
     }

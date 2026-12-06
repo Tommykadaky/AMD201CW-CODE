@@ -1,14 +1,14 @@
 // Mau sac, chu va bo goc lay tu ban thiet ke TreeO UI Mockups
 export const colors = {
-  bg: "#F4F9F4",          // nen man hinh
+  bg: "#F4F9F4",          // page background
   card: "#FFFFFF",
   text: "#1C2B1E",
   muted: "#5F6B60",
   border: "#DCE8DC",
   divider: "#E3ECE3",
-  primary: "#2E7D32",     // xanh la chinh: nut, tab dang chon
+  primary: "#2E7D32",     // main green: buttons, selected tab
   primaryDark: "#1B5E20",
-  primarySoft: "#E3F2E4", // nen chip, tab dang chon
+  primarySoft: "#E3F2E4", // chip background, selected tab
   primaryTint: "#EEF7EE",
   primaryLine: "#A5D6A7",
   leaf: "#4CAF50",
@@ -47,7 +47,7 @@ export const radius = {
   pill: 999,
 };
 
-// Bong do nhe cua the (card) giong mockup
+// Soft card shadow as in the mockup
 export const cardShadow = {
   shadowColor: "#1B5E20",
   shadowOpacity: 0.06,

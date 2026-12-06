@@ -1,4 +1,4 @@
-// Chuoi tuoi cay kieu Duolingo: ngon lua + so ngay + 7 cham (ngay nao da tuoi thi xanh)
+// Duolingo-style watering streak: flame + day count + 7 dots (green on watered days)
 import { View } from "react-native";
 import { Icon } from "./Icon";
 import { Txt } from "./Txt";
@@ -8,7 +8,7 @@ import { colors, radius } from "../theme";
 
 const DAY_LETTERS = { en: ["S", "M", "T", "W", "T", "F", "S"], vi: ["CN", "T2", "T3", "T4", "T5", "T6", "T7"] };
 
-// "yyyy-MM-dd" -> thu trong tuan (0 = Chu nhat), khong bi lech mui gio
+// "yyyy-MM-dd" -> day of the week (0 = Sunday), without time zone shifts
 function weekday(date: string) {
   const [y, m, d] = date.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d)).getUTCDay();

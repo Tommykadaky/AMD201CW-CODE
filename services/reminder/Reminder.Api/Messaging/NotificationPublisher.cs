@@ -4,12 +4,12 @@ using RabbitMQ.Client;
 
 namespace Reminder.Api.Messaging;
 
-// Gui thong bao sang Notification service qua RabbitMQ.
+// Sends notifications to the Notification service through RabbitMQ.
 public interface INotificationPublisher
 {
-    // Gui 1 thong bao. KHONG nem loi: RabbitMQ tat thi chi ghi log canh bao,
-    // de tinh nang chinh (tuoi cay, xem thoi tiet) van chay binh thuong.
-    // Tra ve true neu da gui, false neu that bai.
+    // Sends one notification. NEVER throws: if RabbitMQ is down it only logs a warning,
+    // so the main features (watering, weather) keep working.
+    // Returns true when sent, false when it failed.
     Task<bool> PublishAsync(NotificationRequested message, CancellationToken ct = default);
 }
 
@@ -25,7 +25,7 @@ public sealed class RabbitMqNotificationPublisher(
 
     public async Task<bool> PublishAsync(NotificationRequested message, CancellationToken ct = default)
     {
-        // Toi da cho 5 giay: RabbitMQ khong tra loi thi bo, khong lam cham tinh nang chinh
+        // Wait at most 5 seconds: give up if RabbitMQ does not answer, never slow down the main feature
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(TimeSpan.FromSeconds(5));
 
@@ -46,12 +46,12 @@ public sealed class RabbitMqNotificationPublisher(
         }
         catch (Exception ex)
         {
-            logger.LogWarning("Khong gui duoc thong bao {Type} qua RabbitMQ: {Message}", message.Type, ex.Message);
+            logger.LogWarning("Could not publish the {Type} notification to RabbitMQ: {Message}", message.Type, ex.Message);
             return false;
         }
     }
 
-    // Mo ket noi 1 lan roi dung lai cho cac lan gui sau; ket noi dut thi mo lai
+    // Open the connection once and reuse it; reopen it if it dropped
     private async Task<IChannel> GetChannelAsync(CancellationToken ct)
     {
         if (_channel is { IsOpen: true }) return _channel;
@@ -77,7 +77,7 @@ public sealed class RabbitMqNotificationPublisher(
             _connection = await factory.CreateConnectionAsync(cancellationToken: ct);
             _channel = await _connection.CreateChannelAsync(cancellationToken: ct);
 
-            // Exchange kieu topic, ben nhan (Notification) cung khai bao giong het
+            // Topic exchange, declared exactly like the receiver (Notification) declares it
             await _channel.ExchangeDeclareAsync(
                 exchange: MessagingNames.Exchange, type: ExchangeType.Topic, durable: true, autoDelete: false,
                 cancellationToken: ct);

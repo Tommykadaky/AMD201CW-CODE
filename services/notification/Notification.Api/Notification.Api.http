@@ -1,12 +1,12 @@
-### Test Notification service bang extension REST Client trong VS Code (bam "Send Request" tren tung request)
-### Can chay: Docker (Postgres + RabbitMQ), Identity (5101), Notification (5105)
+### Test the Notification service with the REST Client extension in VS Code (click "Send Request" above each request)
+### Needs: Docker (Postgres + RabbitMQ), Identity (5101), Notification (5105)
 @host = http://localhost:5105
 @identity = http://localhost:5101
 
-### 1. Service con song khong -> 200 {"status":"ok"}
+### 1. Is the service alive -> 200 {"status":"ok"}
 GET {{host}}/health
 
-### 2. Dang nhap de lay token (dung tai khoan da dang ky o Identity)
+### 2. Log in to get a token (use an account registered in Identity)
 # @name login
 POST {{identity}}/api/auth/login
 Content-Type: application/json
@@ -16,21 +16,21 @@ Content-Type: application/json
   "password": "12345678"
 }
 
-### 3. Danh sach thong bao cua toi -> 200, {"unreadCount":..., "items":[...]}
+### 3. My notifications -> 200, {"unreadCount":..., "items":[...]}
 GET {{host}}/api/notifications
 Authorization: Bearer {{login.response.body.accessToken}}
 
-### 4. Danh dau tat ca da doc -> 204 (goi lai request 3: unreadCount = 0)
+### 4. Mark all as read -> 204 (run request 3 again: unreadCount = 0)
 POST {{host}}/api/notifications/read-all
 Authorization: Bearer {{login.response.body.accessToken}}
 
-### 5. Khong gui token -> 401 (bao mat)
+### 5. No token -> 401 (security)
 GET {{host}}/api/notifications
 
-### 6. Danh dau mot thong bao khong ton tai -> 404
+### 6. Mark a notification that does not exist -> 404
 POST {{host}}/api/notifications/00000000-0000-0000-0000-000000000001/read
 Authorization: Bearer {{login.response.body.accessToken}}
 
-### Muon co thong bao de xem: dung RabbitMQ Management (http://localhost:15672) -> Exchanges -> treeo.events
-### -> Publish message, hoac gui tu Garden (xong 3 ngay tuoi lien tiep) / Reminder (nang nong).
-### Chi tiet xem HUONG-DAN-THAN.md muc "Test RabbitMQ".
+### To get notifications to look at: use RabbitMQ Management (http://localhost:15672) -> Exchanges -> treeo.events
+### -> Publish message, or send one from Garden (3 watering days in a row) / Reminder (heatwave).
+### Details: HUONG-DAN.md, Part 2, "Test RabbitMQ".

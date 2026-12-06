@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Garden.Api.Controllers;
 
-// Moi API o day deu can dang nhap (gui kem token). Moi nguoi chi thay chuoi cua chinh minh.
+// Every API here needs a logged-in user (send the token). Each user only sees their own streak.
 [ApiController]
 [Route("api/garden")]
 [Authorize]
@@ -20,10 +20,10 @@ public class GardenController(
     INotificationPublisher publisher,
     IConfiguration config) : ControllerBase
 {
-    // Ngay doi o 00:00 gio Viet Nam (UTC+7). Chinh trong appsettings.json: Streak:UtcOffsetHours
+    // The day changes at 00:00 Vietnam time (UTC+7). Set in appsettings.json: Streak:UtcOffsetHours
     private int UtcOffsetHours => config.GetValue("Streak:UtcOffsetHours", 7);
 
-    // GET /api/garden/streak   -> chuoi tuoi cay hien tai
+    // GET /api/garden/streak   -> current watering streak
     [HttpGet("streak")]
     public async Task<ActionResult<StreakDto>> GetStreak()
     {
@@ -33,8 +33,8 @@ public class GardenController(
         return Ok(await BuildStreakAsync(me, today));
     }
 
-    // POST /api/garden/watering   -> ghi nhan "hom nay da tuoi cay"
-    // Tuoi nhieu lan trong ngay van chi tinh 1 ngay. Dat moc 3/7/14/30... ngay thi gui thong bao.
+    // POST /api/garden/watering   -> record "watered today"
+    // Watering several times a day still counts as one day. Reaching 3/7/14/30... days sends a notification.
     [HttpPost("watering")]
     public async Task<ActionResult<WateringResultDto>> RecordWatering()
     {
@@ -61,7 +61,7 @@ public class GardenController(
         }
         catch (DbUpdateException) when (firstTimeToday)
         {
-            // 2 yeu cau cung luc deu thay "hom nay chua co dong": yeu cau kia da luu truoc -> day chi la lan tuoi them
+            // Two requests at once both saw "no row for today": the other one saved first -> this is just an extra watering
             db.ChangeTracker.Clear();
             var existing = await db.WateringDays.FindAsync(me, today);
             if (existing is null) throw;
@@ -73,7 +73,7 @@ public class GardenController(
 
         var streak = await BuildStreakAsync(me, today);
 
-        // Thong bao chi gui o lan tuoi dau tien trong ngay va dung moc
+        // Notify only on the first watering of the day and only at a milestone
         var milestone = firstTimeToday && StreakCalculator.IsMilestone(streak.Current);
         if (milestone)
         {
@@ -95,7 +95,7 @@ public class GardenController(
         var rows = await db.WateringDays.AsNoTracking().Where(w => w.UserId == userId).ToListAsync();
         var summary = StreakCalculator.Compute(rows.Select(r => r.Date), today);
 
-        // 7 ngay gan nhat, ngay cuoi la hom nay
+        // Last 7 days, the last one is today
         var wateredSet = rows.Select(r => r.Date).ToHashSet();
         var week = Enumerable.Range(0, 7)
             .Select(i => today.AddDays(i - 6))
@@ -115,6 +115,6 @@ public class GardenController(
             week);
     }
 
-    // Luon dung dinh dang yyyy-MM-dd, khong phu thuoc ngon ngu/lich cua may chu
+    // Always yyyy-MM-dd, independent of the server's language/calendar
     private static string Iso(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 }

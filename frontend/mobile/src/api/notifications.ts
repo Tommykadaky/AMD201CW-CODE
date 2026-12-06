@@ -1,10 +1,10 @@
-// Goi API cua Notification service (services/notification)
+// Calls to the Notification service (services/notification)
 import { NOTIFICATION_URL } from "./config";
 import type { AuthFetch } from "./http";
 
 export interface AppNotification {
   id: string;
-  type: string;                        // heatwave, streak, pump... (loai la thi hien title/body do server gui)
+  type: string;                        // heatwave, streak, pump... (unknown types show the title/body sent by the server)
   title: string;
   body: string;
   data: Record<string, string> | null; // tham so de dich, vd { maxTemp: "36" }

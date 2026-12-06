@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Identity.Api.Controllers;
 
-// Chi tai khoan co role Admin moi goi duoc cac API nay
+// Only accounts with the Admin role can call these APIs
 [ApiController]
 [Route("api/admin/users")]
 [Authorize(Roles = Roles.Admin)]
