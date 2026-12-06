@@ -1,16 +1,22 @@
 # TreeO – Smart Plant Care Companion
 
-Dự án nhóm AMD201. Hướng dẫn này giúp clone về và chạy được trên máy Windows.
+TreeO is a plant-care web app built with a microservices architecture for the AMD201 group project.
 
-Làm theo đúng thứ tự: **Phần 1 → Phần 2 → Phần 3**.
+**Features:** a personal garden with a watering streak, watering reminders adjusted to the local weather forecast, the TreeO AI assistant (Google Gemini) for care advice and likely causes of plant problems, a community with posts, user profiles and private messages, in-app notifications, and a soil-moisture sensor with a water pump on an ESP32.
+
+**Architecture:** 8 ASP.NET Core (.NET 10) services behind a YARP API Gateway: Identity, Garden, Reminder, Notification, AI Assistant, Forum, Sensor and the Gateway itself. Each service owns its own PostgreSQL database, and services exchange events through RabbitMQ. The client is a React Native Web + Expo app that runs in the browser. CI/CD runs on GitHub Actions. Details: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+---
+
+Dự án nhóm AMD201. Hướng dẫn này giúp **bất kỳ ai** clone về và chạy được trên máy Windows, kể cả bật TreeO AI bằng API key miễn phí của chính mình.
+
+**Cách nhanh (khuyên dùng):** cài phần mềm ở **Phần 1**, rồi làm **[Bắt đầu nhanh](#bắt-đầu-nhanh-khuyên-dùng)** (khoảng 10 phút, script tự làm hết). Phần 2 và Phần 3 là cách làm tay từng bước, chỉ cần khi muốn hiểu kỹ hoặc khi script báo lỗi.
 
 **Tài liệu khác:**
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) – kiến trúc hệ thống (tiếng Anh, dùng được cho báo cáo)
 - [`docs/API.md`](docs/API.md) – danh sách mọi API
 - [`docs/DEPLOY.md`](docs/DEPLOY.md) – chạy cả hệ thống bằng Docker, CI/CD, deploy lên server
-- `HUONG-DAN-TAM.md`, `HUONG-DAN-THAN.md`, `HUONG-DAN-NGUYEN.md` – phần việc của từng người
-
-> **Đã đổi tên dự án từ MamXanh sang TreeO.** Ai đã cài dự án từ trước thì làm mục [Chuyển từ MamXanh sang TreeO](#chuyển-từ-mamxanh-sang-treeo-mỗi-máy-làm-1-lần) ở cuối file **một lần**.
+- [`HUONG-DAN.md`](HUONG-DAN.md) – chạy nhanh và phần việc của từng người (Tâm, Thân, Nguyên Lê)
 
 ---
 
@@ -21,6 +27,7 @@ Làm theo đúng thứ tự: **Phần 1 → Phần 2 → Phần 3**.
 | **Git** + **GitHub Desktop** | Tải code về, đẩy code lên | desktop.github.com | `git --version` |
 | **.NET 10 SDK** | Build và chạy backend C# | dotnet.microsoft.com → chọn **SDK**, bản Windows x64 | `dotnet --version` → ra `10.x.x` |
 | **Docker Desktop** | Chạy Postgres và RabbitMQ | docker.com/products/docker-desktop | `docker -v` |
+| **Node.js** (bản LTS) | Chạy app web | nodejs.org → nút **LTS** | `node -v` |
 | **VS Code** | Viết code | code.visualstudio.com | |
 
 **Extension trong VS Code** (bấm `Ctrl + Shift + X` để tìm):
@@ -37,7 +44,48 @@ dotnet tool install --global dotnet-ef
 
 ---
 
-## Phần 2. Tải code và tạo file `.env` (chỉ làm 1 lần)
+## Bắt đầu nhanh (khuyên dùng)
+
+Làm sau khi đã cài xong phần mềm ở Phần 1. Cài xong nhớ **mở terminal mới** để máy nhận các lệnh vừa cài.
+
+**Bước 1. Tải code về.** Trong GitHub Desktop: **File → Clone repository → URL**, dán `https://github.com/Tommykadaky/AMD201CW-CODE`, chọn thư mục lưu, bấm **Clone**.
+
+**Bước 2. Lấy API key Gemini cho TreeO AI (miễn phí, khoảng 2 phút).**
+1. Vào **aistudio.google.com** và đăng nhập bằng tài khoản Google.
+2. Bấm **Get API key** (menu bên trái), rồi **Create API key**. Nếu được hỏi chọn project thì chọn project có sẵn hoặc tạo mới.
+3. Bấm copy key vừa tạo. Giao diện Google có thể hơi khác theo thời gian, nhưng luôn có mục **API keys**.
+
+Không có key thì vẫn chạy được mọi thứ, chỉ riêng TreeO AI báo *"missing API key"*. **Không** dán key vào code, file commit hay GitHub (repo công khai, key sẽ bị lộ).
+
+**Bước 3. Cài đặt tự động (chỉ làm 1 lần).** Mở **Docker Desktop**, chờ hiện **Engine running**. Mở PowerShell trong thư mục vừa clone (trong VS Code: **Terminal → New Terminal**) và chạy, thay `DAN_KEY_VAO_DAY` bằng key ở bước 2:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\dev-setup.ps1 -GeminiApiKey DAN_KEY_VAO_DAY
+```
+
+Script tự: kiểm tra phần mềm, tạo `infra/.env` với mật khẩu mặc định, lưu mật khẩu database/RabbitMQ và API key vào `dotnet user-secrets` (lưu riêng trên máy, không nằm trong code), build backend và cài thư viện cho app. Thành công khi thấy `Setup finished`.
+
+**Bước 4. Chạy.** Mở thư mục `tools` và nhấp đúp **`start-app.cmd`**. Script tự bật database, RabbitMQ, các service và app web. Đợi 1–2 phút (lần đầu lâu hơn), rồi mở **http://localhost:8081** trên trình duyệt.
+
+**Bước 5. Dùng thử.** Bấm **Create an account** để đăng ký (hoặc đăng nhập Admin `admin@treeo.local` / `Admin@12345`), vào tab **AI** hỏi thử "Lịch tuần cho cây Kim Tiền", và xem tab **Community**.
+
+**Kiểm tra AI tự động (không bắt buộc):** nhấp đúp `tools\test-ai.cmd`. Script khởi động lại các service, chạy unit test và hỏi AI thật, cuối cùng báo `TREEO AI WORKS` nếu mọi thứ ổn.
+
+**Tắt:** đóng các cửa sổ đen tên service và cửa sổ `app`. Lần sau chỉ cần làm lại Bước 4.
+
+| Gặp | Cách xử lý |
+|---|---|
+| `dotnet`, `node` hoặc `docker` "is not installed" | Cài phần mềm còn thiếu ở Phần 1, mở **terminal mới**, chạy lại Bước 3. |
+| Build báo `.slnx ... unrecognized` | Máy chưa có **.NET 10 SDK** (kiểm tra `dotnet --list-sdks`). Cài .NET 10 SDK rồi chạy lại. |
+| AI báo *"missing API key"* | Chạy lại Bước 3 với key, rồi đóng các cửa sổ service và làm lại Bước 4. |
+| AI báo hết lượt / quá nhiều yêu cầu | Gói miễn phí giới hạn số câu hỏi mỗi phút. Đợi một lát rồi hỏi lại. |
+| Trang `localhost:8081` không mở | Đợi thêm 1 phút rồi tải lại trang. Xem cửa sổ `app` có báo lỗi không. |
+
+Chi tiết từng phần việc (đã làm gì, code chạy thế nào): [`HUONG-DAN.md`](HUONG-DAN.md).
+
+---
+
+## Phần 2. Làm tay: tải code và tạo file `.env` (không cần nếu đã làm Bắt đầu nhanh)
 
 **1. Clone repo**
 
@@ -72,7 +120,7 @@ Mật khẩu này **chỉ dùng trên máy bạn**, không cần giống ai. Fil
 
 ---
 
-## Phần 3. Chạy dự án
+## Phần 3. Làm tay: chạy từng service (không cần nếu đã làm Bắt đầu nhanh)
 
 ### 3.1. Bật database và RabbitMQ
 
@@ -112,7 +160,7 @@ dotnet run
 
 Thành công khi thấy:
 ```
-Da tao tai khoan Admin admin@treeo.local
+Admin admin@treeo.local created.
 Now listening on: http://localhost:5101
 ```
 
@@ -145,28 +193,18 @@ Now listening on: http://localhost:5101
 1. Mở Docker Desktop
 2. GitHub Desktop: bấm **Fetch origin** / **Pull origin** để lấy code mới nhất
 3. Tạo nhánh mới cho việc mình làm: **Current branch → New branch**, đặt tên kiểu `feature/ten-viec`
-4. Chạy service đang làm bằng `dotnet run`
+4. Chạy cả hệ thống: nhấp đúp `tools\start-app.cmd` (hoặc chỉ chạy service đang làm bằng `dotnet run`)
 5. Làm xong: **Commit** → **Push** → **Create Pull Request** cho nhóm xem rồi mới merge vào `main`
 
 **Không commit thẳng vào `main`.** Trước khi commit, kiểm tra danh sách file **không có** `.env`, `bin/`, `obj/`, `.vs/`.
 
 ---
 
-## Thông tin Identity service
+## Tài khoản và đăng nhập
 
-| API | Làm gì | Ai gọi được |
-|---|---|---|
-| `POST /api/auth/register` | Đăng ký (luôn là role User) | Ai cũng được |
-| `POST /api/auth/login` | Đăng nhập, trả về `accessToken` + `refreshToken` | Ai cũng được |
-| `POST /api/auth/refresh` | Đổi token mới khi access token hết hạn | Ai cũng được |
-| `POST /api/auth/logout` | Đăng xuất (gửi kèm `refreshToken`) | Ai cũng được |
-| `GET /api/auth/me` | Thông tin người đang đăng nhập | Đã đăng nhập |
-| `GET /api/admin/users` | Danh sách user | Chỉ Admin |
-| `PUT /api/admin/users/{id}/role` | Đổi role User / Expert / Admin | Chỉ Admin |
-
-- Gọi API cần đăng nhập thì gửi kèm header: `Authorization: Bearer <accessToken>`
-- Access token sống 60 phút, refresh token sống 7 ngày
 - Tài khoản Admin để thử (chỉ dùng local): `admin@treeo.local` / `Admin@12345`. Khi deploy thật phải đổi mật khẩu này và `Jwt:Key`.
+- Gọi API cần đăng nhập thì gửi kèm header `Authorization: Bearer <accessToken>`. Access token sống 60 phút, refresh token sống 7 ngày.
+- Danh sách đầy đủ API của mọi service: [`docs/API.md`](docs/API.md).
 
 ---
 
@@ -194,7 +232,7 @@ Chạy Gateway: `cd services/gateway/Gateway.Api` rồi `dotnet run` (không c�
 
 | Lỗi | Nguyên nhân | Cách sửa |
 |---|---|---|
-| `password authentication failed for user "treeo"` | Mật khẩu user-secrets khác mật khẩu Postgres | Chạy lại lệnh `dotnet user-secrets set` ở mục 3.2 với đúng mật khẩu trong `.env` |
+| `password authentication failed for user "treeo"` | Mật khẩu user-secrets khác mật khẩu Postgres | Chạy lại `dev-setup.ps1` (Bắt đầu nhanh, Bước 3) để đặt lại theo `infra/.env`, hoặc lệnh `dotnet user-secrets set` ở mục 3.2 |
 | Vẫn lỗi trên dù mật khẩu đã giống `.env` | Đổi `.env` sau khi Postgres đã tạo, Postgres vẫn giữ mật khẩu cũ | `docker exec -it treeo-postgres psql -U treeo -d postgres -c "ALTER USER treeo WITH PASSWORD 'MAT_KHAU';"` |
 | `file is locked by "Identity.Api"` khi build | Service đang chạy ở đâu đó | `Ctrl + C` ở terminal đang chạy, hoặc `Get-Process Identity.Api \| Stop-Process` |
 | Không kết nối được database | Docker chưa mở hoặc container chưa chạy | Mở Docker Desktop, kiểm tra `treeo-postgres` có chấm xanh |
@@ -216,41 +254,3 @@ dotnet ef migrations add TenThayDoi -o Data/Migrations
 ```
 
 Commit cả thư mục `Data/Migrations`. Người khác pull về chỉ cần `dotnet run`, bảng tự cập nhật.
-
----
-
-## Chuyển từ MamXanh sang TreeO (mỗi máy làm 1 lần)
-
-Tên solution, thư viện chung, user database/RabbitMQ, tên container, exchange RabbitMQ và JWT đều đã đổi sang `treeo`. Máy đã cài từ trước đang có Postgres và RabbitMQ với user `mamxanh`, nên cần làm lại một lần.
-
-**1. Lấy code mới.** Pull từ GitHub, hoặc giải nén zip vào **một thư mục mới** (đừng chép đè lên thư mục cũ: thư mục `shared/MamXanh.Contracts` cũ còn sót sẽ gây lỗi build trùng). Nếu đã tự tạo migration cho Sensor thì chép thư mục `services/sensor/Sensor.Api/Data/Migrations` từ chỗ cũ sang.
-
-**2. Làm lại Postgres + RabbitMQ.** Việc này **xóa dữ liệu thử trên máy** (tài khoản, bài đăng, thông báo):
-
-```powershell
-cd infra
-docker compose --profile app down -v
-```
-
-Mở `infra/.env`, đổi `POSTGRES_USER=treeo` và `RABBITMQ_USER=treeo` (mật khẩu giữ nguyên hoặc đổi tùy ý), rồi:
-
-```powershell
-docker compose up -d
-cd ..
-```
-
-**3. Đặt lại chuỗi kết nối database cho mọi service.** Thay `MAT_KHAU_POSTGRES` bằng `POSTGRES_PASSWORD` trong `.env`, chạy ở thư mục gốc:
-
-```powershell
-$pg = "MAT_KHAU_POSTGRES"
-$dbs = @{ "identity/Identity.Api" = "identity_db"; "forum/Forum.Api" = "forum_db"; "garden/Garden.Api" = "garden_db"; "notification/Notification.Api" = "notification_db"; "sensor/Sensor.Api" = "sensor_db" }
-foreach ($p in $dbs.Keys) {
-  dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=$($dbs[$p]);Username=treeo;Password=$pg" --project "services/$p"
-}
-```
-
-Nếu đổi mật khẩu RabbitMQ ở bước 2 thì đặt lại `RabbitMq:Password` cho Garden, Reminder, Notification, Sensor (lệnh trong `HUONG-DAN-THAN.md` mục 2.4).
-
-**4. Build và chạy lại.** `dotnet build TreeO.slnx`, chạy các service như bình thường, rồi **đăng ký lại** tài khoản thử (`champ@test.com`). Tài khoản Admin mới là `admin@treeo.local` / `Admin@12345`. Trên app phải đăng nhập lại (token cũ không còn hợp lệ).
-
-**Nhánh đang làm dở** (code viết trước khi đổi tên): sửa `using MamXanh.Contracts.Events;` thành `using TreeO.Contracts.Events;`.
