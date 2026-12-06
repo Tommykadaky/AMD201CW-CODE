@@ -8,94 +8,94 @@ TreeO is a plant-care web app built with a microservices architecture for the AM
 
 ---
 
-Dự án nhóm AMD201. Hướng dẫn này giúp **bất kỳ ai** clone về và chạy được trên máy Windows, kể cả bật TreeO AI bằng API key miễn phí của chính mình.
+This guide lets **anyone** clone the project and run it on a Windows machine, including TreeO AI with their own free API key.
 
-**Cách nhanh (khuyên dùng):** cài phần mềm ở **Phần 1**, rồi làm **[Bắt đầu nhanh](#bắt-đầu-nhanh-khuyên-dùng)** (khoảng 10 phút, script tự làm hết). Phần 2 và Phần 3 là cách làm tay từng bước, chỉ cần khi muốn hiểu kỹ hoặc khi script báo lỗi.
+**Fastest way (recommended):** install the software in **Part 1**, then follow **[Quick start](#quick-start-recommended)** (about 10 minutes, the scripts do the rest). Parts 2 and 3 are the manual step-by-step setup, only needed if you want to understand each step or a script reports an error.
 
-**Tài liệu khác:**
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) – kiến trúc hệ thống (tiếng Anh, dùng được cho báo cáo)
-- [`docs/API.md`](docs/API.md) – danh sách mọi API
-- [`docs/DEPLOY.md`](docs/DEPLOY.md) – chạy cả hệ thống bằng Docker, CI/CD, deploy lên server
-- [`HUONG-DAN.md`](HUONG-DAN.md) – chạy nhanh và phần việc của từng người (Tâm, Thân, Nguyên Lê)
+**Other documents:**
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) – system architecture
+- [`docs/API.md`](docs/API.md) – every API endpoint
+- [`docs/DEPLOY.md`](docs/DEPLOY.md) – running the whole system in Docker, CI/CD, deploying to a server (Vietnamese)
+- [`HUONG-DAN.md`](HUONG-DAN.md) – quick run and each member's part (Tâm, Thân, Nguyên Lê) (Vietnamese)
 
 ---
 
-## Phần 1. Cài phần mềm bắt buộc (chỉ làm 1 lần)
+## Part 1. Install the required software (once)
 
-| Phần mềm | Dùng để | Tải ở đâu | Kiểm tra (gõ trong terminal) |
+| Software | Used for | Download | Check (type in a terminal) |
 |---|---|---|---|
-| **Git** + **GitHub Desktop** | Tải code về, đẩy code lên | desktop.github.com | `git --version` |
-| **.NET 10 SDK** | Build và chạy backend C# | dotnet.microsoft.com → chọn **SDK**, bản Windows x64 | `dotnet --version` → ra `10.x.x` |
-| **Docker Desktop** | Chạy Postgres và RabbitMQ | docker.com/products/docker-desktop | `docker -v` |
-| **Node.js** (bản LTS) | Chạy app web | nodejs.org → nút **LTS** | `node -v` |
-| **VS Code** | Viết code | code.visualstudio.com | |
+| **Git** + **GitHub Desktop** | Getting and pushing code | desktop.github.com | `git --version` |
+| **.NET 10 SDK** | Building and running the C# backend | dotnet.microsoft.com → choose **SDK**, Windows x64 | `dotnet --version` → `10.x.x` |
+| **Docker Desktop** | Running PostgreSQL and RabbitMQ | docker.com/products/docker-desktop | `docker -v` |
+| **Node.js** (LTS) | Running the web app | nodejs.org → **LTS** button | `node -v` |
+| **VS Code** | Editing code | code.visualstudio.com | |
 
-**Extension trong VS Code** (bấm `Ctrl + Shift + X` để tìm):
+**VS Code extensions** (press `Ctrl + Shift + X` to search):
 - **C# Dev Kit** (Microsoft)
-- **Docker** hoặc **Container Tools** (Microsoft)
-- **REST Client** (Huachao Mao) – để test API
+- **Docker** or **Container Tools** (Microsoft)
+- **REST Client** (Huachao Mao) – for testing the API
 
-**Nếu cài Docker báo lỗi "Virtual Machine Platform"**: mở PowerShell bằng **Run as administrator**, gõ `wsl --install`, khởi động lại máy, rồi cài lại Docker Desktop.
+**If Docker reports a "Virtual Machine Platform" error:** open PowerShell with **Run as administrator**, type `wsl --install`, restart the computer and install Docker Desktop again.
 
-**Cài công cụ tạo bảng database** (chỉ cần khi sửa Models, nhưng cài luôn cho đủ):
+**Install the database migration tool** (only needed when changing models, but install it now):
 ```powershell
 dotnet tool install --global dotnet-ef
 ```
 
 ---
 
-## Bắt đầu nhanh (khuyên dùng)
+## Quick start (recommended)
 
-Làm sau khi đã cài xong phần mềm ở Phần 1. Cài xong nhớ **mở terminal mới** để máy nhận các lệnh vừa cài.
+Do this after installing the software in Part 1. Open a **new terminal** afterwards so the newly installed commands are available.
 
-**Bước 1. Tải code về.** Trong GitHub Desktop: **File → Clone repository → URL**, dán `https://github.com/Tommykadaky/AMD201CW-CODE`, chọn thư mục lưu, bấm **Clone**.
+**Step 1. Get the code.** In GitHub Desktop: **File → Clone repository → URL**, paste `https://github.com/Tommykadaky/AMD201CW-CODE`, choose a folder and click **Clone**.
 
-**Bước 2. Lấy API key Gemini cho TreeO AI (miễn phí, khoảng 2 phút).**
-1. Vào **aistudio.google.com** và đăng nhập bằng tài khoản Google.
-2. Bấm **Get API key** (menu bên trái), rồi **Create API key**. Nếu được hỏi chọn project thì chọn project có sẵn hoặc tạo mới.
-3. Bấm copy key vừa tạo. Giao diện Google có thể hơi khác theo thời gian, nhưng luôn có mục **API keys**.
+**Step 2. Get a Gemini API key for TreeO AI (free, about 2 minutes).**
+1. Go to **aistudio.google.com** and sign in with a Google account.
+2. Click **Get API key** (left menu), then **Create API key**. If asked for a project, choose an existing one or create a new one.
+3. Copy the new key. Google's interface may change over time, but there is always an **API keys** section.
 
-Không có key thì vẫn chạy được mọi thứ, chỉ riêng TreeO AI báo *"missing API key"*. **Không** dán key vào code, file commit hay GitHub (repo công khai, key sẽ bị lộ).
+Everything else works without a key; only TreeO AI will report *"missing API key"*. **Never** paste the key into code, committed files or GitHub (the repository is public, so the key would leak).
 
-**Bước 3. Cài đặt tự động (chỉ làm 1 lần).** Mở **Docker Desktop**, chờ hiện **Engine running**. Mở PowerShell trong thư mục vừa clone (trong VS Code: **Terminal → New Terminal**) và chạy, thay `DAN_KEY_VAO_DAY` bằng key ở bước 2:
+**Step 3. Automatic setup (once).** Open **Docker Desktop** and wait for **Engine running**. Open PowerShell in the cloned folder (in VS Code: **Terminal → New Terminal**) and run the command below, replacing `YOUR_GEMINI_KEY` with the key from step 2:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\dev-setup.ps1 -GeminiApiKey DAN_KEY_VAO_DAY
+powershell -ExecutionPolicy Bypass -File .\dev-setup.ps1 -GeminiApiKey YOUR_GEMINI_KEY
 ```
 
-Script tự: kiểm tra phần mềm, tạo `infra/.env` với mật khẩu mặc định, lưu mật khẩu database/RabbitMQ và API key vào `dotnet user-secrets` (lưu riêng trên máy, không nằm trong code), build backend và cài thư viện cho app. Thành công khi thấy `Setup finished`.
+The script checks the required software, creates `infra/.env` with default passwords, stores the database / RabbitMQ passwords and the API key in `dotnet user-secrets` (kept on your machine, never in the code), builds the backend and installs the app's packages. It has succeeded when you see `Setup finished`.
 
-**Bước 4. Chạy.** Mở thư mục `tools` và nhấp đúp **`start-app.cmd`**. Script tự bật database, RabbitMQ, các service và app web. Đợi 1–2 phút (lần đầu lâu hơn), rồi mở **http://localhost:8081** trên trình duyệt.
+**Step 4. Run.** Open the `tools` folder and double-click **`start-app.cmd`**. The script starts the database, RabbitMQ, all services and the web app. Wait 1–2 minutes (longer the first time), then open **http://localhost:8081** in your browser.
 
-**Bước 5. Dùng thử.** Bấm **Create an account** để đăng ký (hoặc đăng nhập Admin `admin@treeo.local` / `Admin@12345`), vào tab **AI** hỏi thử "Lịch tuần cho cây Kim Tiền", và xem tab **Community**.
+**Step 5. Try it.** Click **Create an account** to register (or log in as Admin with `admin@treeo.local` / `Admin@12345`), open the **AI** tab and ask "Weekly plan for my Money Tree", then look at the **Community** tab.
 
-**Kiểm tra AI tự động (không bắt buộc):** nhấp đúp `tools\test-ai.cmd`. Script khởi động lại các service, chạy unit test và hỏi AI thật, cuối cùng báo `TREEO AI WORKS` nếu mọi thứ ổn.
+**Automatic AI check (optional):** double-click `tools\test-ai.cmd`. The script restarts the services, runs the unit tests and asks the real AI some questions, and prints `TREEO AI WORKS` if everything is fine.
 
-**Tắt:** đóng các cửa sổ đen tên service và cửa sổ `app`. Lần sau chỉ cần làm lại Bước 4.
+**Stop:** close the service windows and the `app` window. Next time, just repeat Step 4.
 
-| Gặp | Cách xử lý |
+| Problem | Fix |
 |---|---|
-| `dotnet`, `node` hoặc `docker` "is not installed" | Cài phần mềm còn thiếu ở Phần 1, mở **terminal mới**, chạy lại Bước 3. |
-| Build báo `.slnx ... unrecognized` | Máy chưa có **.NET 10 SDK** (kiểm tra `dotnet --list-sdks`). Cài .NET 10 SDK rồi chạy lại. |
-| AI báo *"missing API key"* | Chạy lại Bước 3 với key, rồi đóng các cửa sổ service và làm lại Bước 4. |
-| AI báo hết lượt / quá nhiều yêu cầu | Gói miễn phí giới hạn số câu hỏi mỗi phút. Đợi một lát rồi hỏi lại. |
-| Trang `localhost:8081` không mở | Đợi thêm 1 phút rồi tải lại trang. Xem cửa sổ `app` có báo lỗi không. |
+| `dotnet`, `node` or `docker` "is not installed" | Install the missing software from Part 1, open a **new terminal** and run Step 3 again. |
+| Build reports `.slnx ... unrecognized` | The **.NET 10 SDK** is missing (check with `dotnet --list-sdks`). Install it and run again. |
+| AI says *"missing API key"* | Run Step 3 again with your key, close the service windows and repeat Step 4. |
+| AI says it is busy / too many requests | The free tier limits the number of questions per minute. Wait a moment and ask again. |
+| `localhost:8081` does not open | Wait another minute and reload the page. Check the `app` window for errors. |
 
-Chi tiết từng phần việc (đã làm gì, code chạy thế nào): [`HUONG-DAN.md`](HUONG-DAN.md).
+Details of each member's part (what was built and how the code works): [`HUONG-DAN.md`](HUONG-DAN.md) (Vietnamese).
 
 ---
 
-## Phần 2. Làm tay: tải code và tạo file `.env` (không cần nếu đã làm Bắt đầu nhanh)
+## Part 2. Manual setup: get the code and create the `.env` file (not needed after Quick start)
 
-**1. Clone repo**
+**1. Clone the repository**
 
-Trong GitHub Desktop: **File → Clone repository** → chọn repo của nhóm → chọn thư mục lưu → **Clone**.
+In GitHub Desktop: **File → Clone repository** → choose the team repository → choose a folder → **Clone**.
 
-Mở thư mục vừa clone bằng VS Code (**File → Open Folder**).
+Open the cloned folder in VS Code (**File → Open Folder**).
 
-**2. Tạo file `.env`**
+**2. Create the `.env` file**
 
-Trong thư mục `infra/` có file `.env.example`. Copy nó thành file mới tên **`.env`** (có dấu chấm ở đầu, không có đuôi):
+The `infra/` folder contains `.env.example`. Copy it to a new file named **`.env`** (starting with a dot, no extension):
 
 ```powershell
 cd infra
@@ -103,30 +103,30 @@ copy .env.example .env
 cd ..
 ```
 
-**3. Đặt mật khẩu trong `.env`**
+**3. Set the passwords in `.env`**
 
-Mở `infra/.env`, đổi 2 chỗ `doi_mat_khau_nay` thành mật khẩu bạn tự đặt (viết liền, không dấu, không dấu cách):
+Open `infra/.env` and replace the two placeholder values `doi_mat_khau_nay` ("change this password") with a password of your own (no spaces, no accents):
 
 ```
 POSTGRES_USER=treeo
-POSTGRES_PASSWORD=mat_khau_cua_ban
+POSTGRES_PASSWORD=your_password
 RABBITMQ_USER=treeo
-RABBITMQ_PASSWORD=mat_khau_cua_ban
+RABBITMQ_PASSWORD=your_password
 ```
 
-Mật khẩu này **chỉ dùng trên máy bạn**, không cần giống ai. File `.env` đã bị `.gitignore` chặn nên sẽ không lên GitHub.
+This password is **only used on your machine** and does not need to match anyone else's. `.env` is listed in `.gitignore`, so it never goes to GitHub.
 
-> **Nhớ kỹ mật khẩu Postgres**: Postgres chỉ đọc mật khẩu ở lần chạy đầu tiên. Lỡ đổi `.env` sau đó thì xem mục Lỗi hay gặp bên dưới.
+> **Remember the PostgreSQL password:** PostgreSQL reads it only the first time the container starts. If you change `.env` later, see Common errors below.
 
 ---
 
-## Phần 3. Làm tay: chạy từng service (không cần nếu đã làm Bắt đầu nhanh)
+## Part 3. Manual setup: run a service (not needed after Quick start)
 
-### 3.1. Bật database và RabbitMQ
+### 3.1. Start the database and RabbitMQ
 
-Mở **Docker Desktop**, chờ góc dưới trái hiện **Engine running**.
+Open **Docker Desktop** and wait for **Engine running** in the bottom-left corner.
 
-Trong VS Code mở terminal (`Ctrl + ~`), đang ở thư mục gốc dự án:
+In VS Code, open a terminal (`Ctrl + ~`) in the project root:
 
 ```powershell
 cd infra
@@ -134,123 +134,124 @@ docker compose up -d
 cd ..
 ```
 
-Thành công khi thấy `Container treeo-postgres Started` và `Container treeo-rabbitmq Started`. Trong Docker Desktop, nhóm `infra` có chấm xanh.
+It has worked when you see `Container treeo-postgres Started` and `Container treeo-rabbitmq Started`. In Docker Desktop, the `infra` group shows a green dot.
 
-Từ lần sau chỉ cần mở Docker Desktop là 2 container này tự chạy lại.
+From then on, opening Docker Desktop starts these two containers again automatically.
 
-### 3.2. Khai báo mật khẩu database cho Identity service (chỉ làm 1 lần)
+### 3.2. Set the database password for the Identity service (once)
 
 ```powershell
 cd services/identity/Identity.Api
-dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=identity_db;Username=treeo;Password=MAT_KHAU_POSTGRES"
+dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=identity_db;Username=treeo;Password=YOUR_POSTGRES_PASSWORD"
 ```
 
-Thay `MAT_KHAU_POSTGRES` bằng đúng `POSTGRES_PASSWORD` trong `infra/.env`.
+Replace `YOUR_POSTGRES_PASSWORD` with the `POSTGRES_PASSWORD` value in `infra/.env`.
 
-Mật khẩu này được lưu riêng trên máy, **không nằm trong code**.
-**Không** sửa mật khẩu trong `appsettings.Development.json`, để nguyên chữ mẫu `DOI_THANH_POSTGRES_PASSWORD_TRONG_ENV`.
+The password is stored on your machine only, **not in the code**.
+**Do not** put the password in `appsettings.Development.json`; leave the placeholder `DOI_THANH_POSTGRES_PASSWORD_TRONG_ENV` ("replace with the PostgreSQL password from .env") as it is.
 
-### 3.3. Chạy Identity service
+### 3.3. Run the Identity service
 
-Vẫn ở thư mục `services/identity/Identity.Api`:
+Still in `services/identity/Identity.Api`:
 
 ```powershell
 dotnet run
 ```
 
-Thành công khi thấy:
+It has worked when you see:
 ```
 Admin admin@treeo.local created.
 Now listening on: http://localhost:5101
 ```
 
-- Lần đầu sẽ có dòng `fail: ... __EFMigrationsHistory` → **bình thường**, EF tự tạo bảng.
-- Mở `http://localhost:5101` trên trình duyệt ra 404 → **bình thường**, đây là API, không có trang web.
-- Để nguyên terminal này chạy. Muốn tắt thì bấm `Ctrl + C`.
+- The first run shows a line `fail: ... __EFMigrationsHistory` → **this is normal**, EF Core creates the tables.
+- Opening `http://localhost:5101` in a browser gives 404 → **this is normal**, it is an API without web pages.
+- Leave this terminal running. Press `Ctrl + C` to stop it.
 
-### 3.4. Test API
+### 3.4. Test the API
 
-1. Mở file `services/identity/Identity.Api/Identity.Api.http`
-2. Bấm chữ **Send Request** phía trên từng request, lần lượt từ 1 đến 9
-3. Xem kết quả ở khung bên phải
+1. Open `services/identity/Identity.Api/Identity.Api.http`
+2. Click **Send Request** above each request, in order from 1 to 9
+3. Check the response in the right-hand panel
 
-| Request | Kết quả đúng |
+| Request | Expected result |
 |---|---|
-| 1. Đăng ký | `200` (bấm lần 2 ra `409` vì email đã có, bỏ qua) |
-| 2. Đăng nhập User | `200` |
-| 3. Xem `/me` | `200` |
-| 4. User gọi API Admin | `403` – đúng, User không có quyền |
-| 5. Đăng xuất | `204` |
-| 6. Dùng lại token đã đăng xuất | `401` – đúng, đã đăng xuất |
-| 7. Đăng nhập Admin | `200`, role là Admin |
-| 8. Admin xem danh sách user | `200` |
-| 9. Đăng xuất Admin | `204` |
+| 1. Register | `200` (clicking again gives `409` because the e-mail exists; ignore it) |
+| 2. Log in as User | `200` |
+| 3. Get `/me` | `200` |
+| 4. User calls an Admin API | `403` – correct, a User has no permission |
+| 5. Log out | `204` |
+| 6. Reuse the logged-out token | `401` – correct, it has been revoked |
+| 7. Log in as Admin | `200`, role is Admin |
+| 8. Admin lists users | `200` |
+| 9. Log out Admin | `204` |
 
 ---
 
-## Mỗi ngày làm việc
+## Daily workflow
 
-1. Mở Docker Desktop
-2. GitHub Desktop: bấm **Fetch origin** / **Pull origin** để lấy code mới nhất
-3. Tạo nhánh mới cho việc mình làm: **Current branch → New branch**, đặt tên kiểu `feature/ten-viec`
-4. Chạy cả hệ thống: nhấp đúp `tools\start-app.cmd` (hoặc chỉ chạy service đang làm bằng `dotnet run`)
-5. Làm xong: **Commit** → **Push** → **Create Pull Request** cho nhóm xem rồi mới merge vào `main`
+1. Open Docker Desktop
+2. GitHub Desktop: click **Fetch origin** / **Pull origin** to get the latest code
+3. Create a branch for your task: **Current branch → New branch**, named like `feature/task-name`
+4. Run the whole system: double-click `tools\start-app.cmd` (or run only the service you are working on with `dotnet run`)
+5. When done: **Commit** → **Push** → **Create Pull Request** so the team can review before merging into `main`
 
-**Không commit thẳng vào `main`.** Trước khi commit, kiểm tra danh sách file **không có** `.env`, `bin/`, `obj/`, `.vs/`.
-
----
-
-## Tài khoản và đăng nhập
-
-- Tài khoản Admin để thử (chỉ dùng local): `admin@treeo.local` / `Admin@12345`. Khi deploy thật phải đổi mật khẩu này và `Jwt:Key`.
-- Gọi API cần đăng nhập thì gửi kèm header `Authorization: Bearer <accessToken>`. Access token sống 60 phút, refresh token sống 7 ngày.
-- Danh sách đầy đủ API của mọi service: [`docs/API.md`](docs/API.md).
+**Do not commit directly to `main`.** Before committing, check that the file list does **not** contain `.env`, `bin/`, `obj/` or `.vs/`.
 
 ---
 
-## Các địa chỉ trên máy
+## Accounts and sign-in
 
-| Địa chỉ | Là gì |
+- Test Admin account (local only): `admin@treeo.local` / `Admin@12345`. Change this password and `Jwt:Key` before any real deployment.
+- Endpoints that need sign-in require the header `Authorization: Bearer <accessToken>`. Access tokens last 60 minutes, refresh tokens 7 days.
+- Full API list for every service: [`docs/API.md`](docs/API.md).
+
+---
+
+## Local addresses
+
+| Address | What it is |
 |---|---|
-| `http://localhost:5100` | **API Gateway** – cổng chung, app chỉ cần gọi cổng này (`EXPO_PUBLIC_GATEWAY_URL`) |
-| `http://localhost:5100/health/all` | Kiểm tra mọi service còn sống không |
+| `http://localhost:8081` | **TreeO web app** |
+| `http://localhost:5100` | **API Gateway** – single entry point used when the whole system runs in Docker (`EXPO_PUBLIC_GATEWAY_URL`) |
+| `http://localhost:5100/health/all` | Checks whether every service is up |
 | `http://localhost:5101` | Identity service (API) |
-| `http://localhost:5103` | Garden (chuỗi tưới cây) |
-| `http://localhost:5104` | Reminder (thời tiết) |
-| `http://localhost:5105` | Notification (thông báo) |
+| `http://localhost:5103` | Garden (watering streak) |
+| `http://localhost:5104` | Reminder (weather) |
+| `http://localhost:5105` | Notification |
 | `http://localhost:5106` | AI Assistant |
 | `http://localhost:5107` | Forum |
-| `http://localhost:5182` | Sensor (cảm biến độ ẩm + máy bơm) |
-| `http://localhost:15672` | Trang quản lý RabbitMQ, đăng nhập bằng user/mật khẩu RabbitMQ trong `.env` |
-| `localhost:5432` | Postgres (không mở bằng trình duyệt) |
+| `http://localhost:5182` | Sensor (soil moisture + water pump) |
+| `http://localhost:15672` | RabbitMQ management page; log in with the RabbitMQ user/password from `.env` |
+| `localhost:5432` | PostgreSQL (not opened in a browser) |
 
-Chạy Gateway: `cd services/gateway/Gateway.Api` rồi `dotnet run` (không cần database). Muốn chạy **cả hệ thống bằng Docker** thay vì mở nhiều terminal: xem `docs/DEPLOY.md`.
+`start-app.cmd` does not start the Gateway; the app then calls each service on its own port. To run the Gateway yourself: `cd services/gateway/Gateway.Api` then `dotnet run` (no database needed). To run **the whole system in Docker** instead of many terminals, see `docs/DEPLOY.md`.
 
 ---
 
-## Lỗi hay gặp
+## Common errors
 
-| Lỗi | Nguyên nhân | Cách sửa |
+| Error | Cause | Fix |
 |---|---|---|
-| `password authentication failed for user "treeo"` | Mật khẩu user-secrets khác mật khẩu Postgres | Chạy lại `dev-setup.ps1` (Bắt đầu nhanh, Bước 3) để đặt lại theo `infra/.env`, hoặc lệnh `dotnet user-secrets set` ở mục 3.2 |
-| Vẫn lỗi trên dù mật khẩu đã giống `.env` | Đổi `.env` sau khi Postgres đã tạo, Postgres vẫn giữ mật khẩu cũ | `docker exec -it treeo-postgres psql -U treeo -d postgres -c "ALTER USER treeo WITH PASSWORD 'MAT_KHAU';"` |
-| `file is locked by "Identity.Api"` khi build | Service đang chạy ở đâu đó | `Ctrl + C` ở terminal đang chạy, hoặc `Get-Process Identity.Api \| Stop-Process` |
-| Không kết nối được database | Docker chưa mở hoặc container chưa chạy | Mở Docker Desktop, kiểm tra `treeo-postgres` có chấm xanh |
-| Không thấy chữ **Send Request** trong file `.http` | Chưa cài REST Client | Cài extension rồi đóng file mở lại |
-| Có container lạ tên ngẫu nhiên (vd `cranky_xxx`) trong Docker | Lỡ bấm Run trên image | Xóa nó đi, chỉ giữ nhóm `infra` |
+| `password authentication failed for user "treeo"` | The user-secrets password differs from the PostgreSQL password | Run `dev-setup.ps1` again (Quick start, Step 3) to reset it from `infra/.env`, or use the `dotnet user-secrets set` command in 3.2 |
+| Same error although the password matches `.env` | `.env` was changed after PostgreSQL was created, so PostgreSQL still has the old password | `docker exec -it treeo-postgres psql -U treeo -d postgres -c "ALTER USER treeo WITH PASSWORD 'YOUR_PASSWORD';"` |
+| `file is locked by "Identity.Api"` when building | The service is still running somewhere | Press `Ctrl + C` in the terminal running it, or `Get-Process Identity.Api \| Stop-Process` |
+| Cannot connect to the database | Docker is not open or the container is not running | Open Docker Desktop and check that `treeo-postgres` has a green dot |
+| No **Send Request** link in `.http` files | REST Client is not installed | Install the extension, then close and reopen the file |
+| A container with a random name (e.g. `cranky_xxx`) appears in Docker | Run was clicked on an image | Delete it and keep only the `infra` group |
 
-**Lưu ý quan trọng:**
-- Tắt database: `docker compose down` (trong thư mục `infra`), dữ liệu vẫn giữ.
-- **Không dùng `docker compose down -v`**, chữ `-v` sẽ xóa sạch dữ liệu database.
+**Important:**
+- Stop the database with `docker compose down` (in the `infra` folder); the data is kept.
+- **Never use `docker compose down -v`**: `-v` deletes all database data.
 
 ---
 
-## Khi sửa Models (thêm cột, thêm bảng)
+## When you change models (add a column or table)
 
-Tắt service trước (`Ctrl + C`), rồi trong thư mục của service đó:
+Stop the service first (`Ctrl + C`), then in that service's folder:
 
 ```powershell
-dotnet ef migrations add TenThayDoi -o Data/Migrations
+dotnet ef migrations add ChangeName -o Data/Migrations
 ```
 
-Commit cả thư mục `Data/Migrations`. Người khác pull về chỉ cần `dotnet run`, bảng tự cập nhật.
+Commit the whole `Data/Migrations` folder. Teammates only need to pull and `dotnet run`; the tables update automatically.
