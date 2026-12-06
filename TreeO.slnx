@@ -23,10 +23,6 @@
     <Project Path="services/notification/Notification.Api/Notification.Api.csproj" />
     <Project Path="services/notification/Notification.Tests/Notification.Tests.csproj" />
   </Folder>
-  <Folder Name="/services/plant-catalog/">
-    <Project Path="services/plant-catalog/PlantCatalog.Api/PlantCatalog.Api.csproj" />
-    <Project Path="services/plant-catalog/PlantCatalog.Tests/PlantCatalog.Tests.csproj" />
-  </Folder>
   <Folder Name="/services/reminder/">
     <Project Path="services/reminder/Reminder.Api/Reminder.Api.csproj" />
     <Project Path="services/reminder/Reminder.Tests/Reminder.Tests.csproj" />

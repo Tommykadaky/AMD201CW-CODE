@@ -39,7 +39,7 @@ if ($providerLine) { Info "provider override in user-secrets: $(($providerLine -
 # ----- 2. Stop running services (they lock their files, and must restart to run the latest code) -----
 Step "Stopping TreeO services that are already running"
 Get-Process -ErrorAction SilentlyContinue |
-    Where-Object { $_.ProcessName -match '^(Identity|Garden|Notification|Sensor|Forum|Reminder|AiAssistant|PlantCatalog|Gateway)\.Api$' } |
+    Where-Object { $_.ProcessName -match '^(Identity|Garden|Notification|Sensor|Forum|Reminder|AiAssistant|Gateway)\.Api$' } |
     ForEach-Object { Info "stopping $($_.ProcessName)"; Stop-Process -Id $_.Id -Force }
 Start-Sleep 2
 

@@ -1,13 +1,13 @@
 # TreeO – System Architecture
 
-TreeO is a smart plant-care app for small desk and balcony plants. It is built as a set of independent microservices behind an API Gateway, with a React Native (Expo) client that runs on mobile and the web, and an ESP32 soil-moisture sensor with a water pump.
+TreeO is a smart plant-care app for small desk and balcony plants. It is built as a set of independent microservices behind an API Gateway, with a web client built with React Native Web (Expo), and an ESP32 soil-moisture sensor with a water pump.
 
 ## 1. Overview
 
 ```mermaid
 flowchart LR
     subgraph Clients
-        APP["TreeO app<br/>(Expo: Android, iOS, Web)"]
+        APP["TreeO app<br/>(Expo, web)"]
         ESP["ESP32<br/>soil sensor + pump"]
     end
 
@@ -61,13 +61,12 @@ flowchart LR
 |---|---|---|---|---|
 | **API Gateway** | 5100 | – | Single entry point, routing, rate limiting, aggregated health | team |
 | **Identity** | 5101 | identity_db | Register, login, JWT access + refresh tokens, roles (User / Expert / Admin), password change and reset | Tâm |
-| **Forum** | 5107 | forum_db | Community posts, likes, follows, Verified Expert badge | Tâm |
+| **Forum** | 5107 | forum_db | Community posts, likes, follows, Verified Expert badge, user profiles, private messages | Tâm |
 | **Garden** | 5103 | garden_db | Daily watering streak (current, longest, 7-day view), milestone notifications | Thân |
 | **Reminder** | 5104 | – | Weather from Open-Meteo (cached 10 min), heatwave detection and alerts | Thân |
 | **Notification** | 5105 | notification_db | Consumes notification events from RabbitMQ, stores them, inbox API for the app | Thân |
 | **AI Assistant** | 5106 | – | TreeO AI chat: Care Plan and Feng Shui modes (Gemini or Claude), 10 requests/min/user | Thân |
 | **Sensor** | 5182 | sensor_db | ESP32 readings, device pairing, 24-hour history, "Water now" command, pump / dry-soil / water-tank notifications | Nguyên Lê |
-| Plant Catalog | 5196 | (catalog_db) | Placeholder – not implemented, not routed, not deployed | – |
 
 ## 3. Key design decisions
 
@@ -121,7 +120,7 @@ Every service image uses a multi-stage build (SDK image to build, small ASP.NET 
 | Gateway | YARP (Yet Another Reverse Proxy), ASP.NET Core rate limiting |
 | Messaging | RabbitMQ 4 (topic exchange), RabbitMQ.Client 7 |
 | Database | PostgreSQL 16 |
-| Client | React Native + Expo (Expo Router), TypeScript, runs on Android, iOS and web |
+| Client | React Native Web + Expo (Expo Router), TypeScript, runs in the browser |
 | IoT | ESP32 (Arduino framework, PlatformIO), capacitive soil sensor, relay + mini pump, ArduinoJson |
 | AI | Google Gemini (default) or Anthropic Claude |
 | DevOps | Docker, Docker Compose, GitHub Actions, GitHub Container Registry |

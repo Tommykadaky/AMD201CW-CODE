@@ -38,7 +38,7 @@ Pass "dotnet ef $((dotnet ef --version 2>$null) | Select-Object -Last 1)"
 
 # ----- 2. Stop running TreeO services (their files are locked while running) -----
 Step "Stopping TreeO services that are already running"
-$running = Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(Identity|Garden|Notification|Sensor|Forum|Reminder|AiAssistant|PlantCatalog|Gateway)\.Api$|^ApiGateway$' }
+$running = Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(Identity|Garden|Notification|Sensor|Forum|Reminder|AiAssistant|Gateway)\.Api$|^ApiGateway$' }
 if ($running) {
     $running | ForEach-Object { Write-Host "  stopping $($_.ProcessName)"; Stop-Process -Id $_.Id -Force }
     Start-Sleep 2

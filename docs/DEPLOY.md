@@ -31,7 +31,6 @@ Trong app (`frontend/mobile/.env`) chỉ cần **một dòng**:
 ```
 EXPO_PUBLIC_GATEWAY_URL=http://localhost:5100
 ```
-(điện thoại thật thì thay `localhost` bằng IP máy tính)
 
 ### 1.3. Lệnh hay dùng
 
@@ -154,7 +153,7 @@ Từ đó mỗi lần merge vào `main`: test xanh → build image → đẩy l�
 
 ### 3.5. HTTPS (nâng cao)
 
-Hiện tại server chạy **HTTP**. App trên điện thoại và ESP32 vẫn dùng được. Nếu cần HTTPS (ví dụ app bản web chạy trên tên miền `https://`), cần một tên miền và một reverse proxy cấp chứng chỉ tự động như Caddy đặt trước Gateway. Chưa làm vì phụ thuộc việc nhóm có tên miền hay không.
+Hiện tại server chạy **HTTP**. App web và ESP32 vẫn dùng được. Nếu cần HTTPS (ví dụ khi đưa app web lên tên miền `https://`), cần một tên miền và một reverse proxy cấp chứng chỉ tự động như Caddy đặt trước Gateway. Chưa làm vì phụ thuộc việc nhóm có tên miền hay không.
 
 ---
 
@@ -178,9 +177,9 @@ Hiện tại server chạy **HTTP**. App trên điện thoại và ESP32 vẫn d
 |---|---|
 | `services/identity/Identity.Api/Program.cs`, `services/forum/Forum.Api/Program.cs` | Thêm `GET /health` (1 dòng) cho Gateway và Docker |
 | `WeatherForecast.cs`, `Controllers/WeatherForecastController.cs` ở mọi service | Xóa (file mẫu, không ai dùng) |
-| `UnitTest1.cs` trong Garden, Reminder, Notification, AiAssistant `.Tests` | Xóa (test rỗng; các project này đã có test thật). Giữ lại ở Identity, Forum, PlantCatalog vì chưa có test khác |
+| `UnitTest1.cs` trong mọi project `.Tests` | Xóa (file mẫu, test rỗng) |
 | `shared/TreeO.Contracts/Class1.cs` | Xóa (file mẫu) |
-| `services/plant-catalog/PlantCatalog.Api/Program.cs` | Thu gọn thành khung trống có `/health` (service chưa có tính năng) |
+| `services/plant-catalog` | Xóa (khung trống, chưa có tính năng, không được Gateway hay Docker dùng) |
 | `frontend/mobile/src/api/config.ts` | Thêm `EXPO_PUBLIC_GATEWAY_URL`: 1 dòng thay cho 7 địa chỉ. Biến riêng từng service vẫn dùng được như cũ |
 | `frontend/mobile/src/api/http.ts` | Thời gian chờ 90 giây của AI nhận theo đường dẫn `/api/ai/` (để vẫn đúng khi đi qua Gateway) |
 | `infra/docker-compose.yml` | Thêm health check cho Postgres/RabbitMQ và các service ở profile `app`. Lệnh cũ `docker compose up -d` không đổi |
